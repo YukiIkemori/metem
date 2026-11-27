@@ -1,0 +1,64 @@
+{
+ "series": "魔法使いと行く海外旅行",
+ "lead": [
+  "ちょっと不思議な女の子メテムと、どこにでもいる普通の男の子ユウキ。",
+  "そんな二人が世界を巡ります。"
+ ],
+ "books": [
+  {
+   "title": "南アジア編",
+   "amazon": "https://www.amazon.co.jp/dp/B06XXPP15H",
+   "cover": {
+    "src": "/wp-content/uploads/2018/12/lorien_story_01_title_b.jpg",
+    "width": 1250,
+    "height": 2000
+   },
+   "text": [
+    "どこにでもいる普通の男の子ユウキとお馴染みメテムが世界を巡ります。\n\n自由爛漫なメテムは案の定行く先々でトラブル続き。\n\nでも持ち前の明るさと不思議な力で乗り切っちゃいます。\n\n写真と挿絵満載なので、是非御覧ください！"
+   ]
+  },
+  {
+   "title": "中欧・東欧編",
+   "amazon": "https://www.amazon.co.jp/dp/B074L82FMC",
+   "cover": {
+    "src": "/wp-content/uploads/2018/12/lorien_story_02_title_c.jpg",
+    "width": 1056,
+    "height": 1690
+   },
+   "text": [
+    "海外紀行文第二弾。今度の舞台は中欧・東欧です！",
+    "今回のメインテーマはなんと「グルメ」！\n\n行く先々で美味しいものに舌鼓を打つ二人。\n\nはてさて、今回はどんな旅になるのでしょう。"
+   ]
+  },
+  {
+   "title": "中南米編",
+   "amazon": "https://www.amazon.co.jp/dp/B07F225DMN",
+   "cover": {
+    "src": "/wp-content/uploads/2018/05/lorien_story_03_title.jpg",
+    "width": 1232,
+    "height": 1972
+   },
+   "text": [
+    "今回二人が選んだ地は、謎多くロマン溢れる中南米。\n\n孤島に佇む神秘の像モアイ、山脈の奥に潜むマチュピチュ、崇高なる神殿テオティワカン。\n\n言葉も満足に通じないまさに異文化。\n\nスリルに満ちた二人の旅は一体どうなるのでしょう。\n\nそしてメテムが最後にたどり着いた「約束された場所」とは果たして。"
+   ]
+  }
+ ],
+ "radio": {
+  "title": "岩男潤子のハッピーフライト",
+  "lead": "岩男潤子のハッピーフライトは、声優・岩男潤子さんが音楽と旅をテーマにお送りする30分プログラムです。",
+  "image": {
+   "src": "/wp-content/uploads/2018/02/happy_title_001-1.png",
+   "width": 100,
+   "height": 127
+  },
+  "text": [
+   "声優・岩男潤子さんのラジオ「ハッピーフライト」にて「魔法使いと行く海外旅行」が朗読されました。",
+   "第70回目の13分頃から開始します。"
+  ],
+  "links": {
+   "岩男潤子": "https://ja.wikipedia.org/wiki/%E5%B2%A9%E7%94%B7%E6%BD%A4%E5%AD%90",
+   "ハッピーフライト": "https://www.kbs-kyoto.co.jp/radio/happy/"
+  },
+  "audio": "/wp-content/uploads/2018/02/岩男潤子ラジオ（抜粋）.mp3"
+ }
+}

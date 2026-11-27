@@ -1,0 +1,79 @@
+[
+ {
+  "slug": "jordan",
+  "name": "ヨルダン旅行",
+  "count": 8,
+  "from": "2018-02-12",
+  "to": "2018-02-19"
+ },
+ {
+  "slug": "uzbekistan",
+  "name": "ウズベキスタン旅行",
+  "count": 9,
+  "from": "2017-04-20",
+  "to": "2017-04-27"
+ },
+ {
+  "slug": "india",
+  "name": "インド旅行",
+  "count": 17,
+  "from": "2015-11-05",
+  "to": "2015-11-21"
+ },
+ {
+  "slug": "nepal",
+  "name": "ネパール旅行",
+  "count": 10,
+  "from": "2015-04-09",
+  "to": "2015-04-18"
+ },
+ {
+  "slug": "centraleuropa-easterneuropa",
+  "name": "中欧・東欧旅行",
+  "count": 27,
+  "from": "2014-04-27",
+  "to": "2014-05-22"
+ },
+ {
+  "slug": "srilanka",
+  "name": "スリランカ旅行",
+  "count": 8,
+  "from": "2013-09-04",
+  "to": "2013-09-11"
+ },
+ {
+  "slug": "southeastasia",
+  "name": "東南アジア旅行",
+  "count": 14,
+  "from": "2013-04-13",
+  "to": "2013-04-29"
+ },
+ {
+  "slug": "mexico-cuba",
+  "name": "メキシコ・キューバ旅行",
+  "count": 10,
+  "from": "2012-09-15",
+  "to": "2012-09-26"
+ },
+ {
+  "slug": "chili-bolivia",
+  "name": "チリ・ボリビア旅行",
+  "count": 10,
+  "from": "2011-01-07",
+  "to": "2011-01-23"
+ },
+ {
+  "slug": "benelux-scandinavia-baltic",
+  "name": "ベネルクス・スカンジナビア・バルト旅行",
+  "count": 27,
+  "from": "2010-05-07",
+  "to": "2010-06-02"
+ },
+ {
+  "slug": "portugal-morocco-spain",
+  "name": "ポルトガル・モロッコ・スペイン旅行",
+  "count": 13,
+  "from": "2010-03-10",
+  "to": "2010-03-25"
+ }
+]
