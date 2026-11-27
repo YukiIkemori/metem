@@ -210,7 +210,13 @@ for pid, name, newurl in ((1914, 'photo', '/photo-gallery'), (1910, 'illust', '/
         caption = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', cap))).strip()
         slug = urllib.parse.unquote(urllib.parse.urlsplit(link).path).strip('/')
         # id は旧サイトの単独ページの名前（dsc01710 など）。頁の中の飛び先（#dsc01710）にも使う
-        items.append({'id': slug.split('/')[-1], 'src': dest, 'width': w, 'height': h, 'caption': caption})
+        item = {'id': slug.split('/')[-1], 'src': dest, 'width': w, 'height': h, 'caption': caption}
+        # イラストの説明は「（国）イラストレーター／漫画家 ○○さんに描いていただいたイラスト」の一つの型。描いた人を分けて持つ
+        a = re.match(r'(.*?)(Web漫画家|漫画家|イラストレーター)(.+?)さんに描いていただいたイラスト', caption)
+        if name == 'illust' and a:
+            item['artist'] = a.group(3)
+            item['artistRole'] = a.group(1) + a.group(2)
+        items.append(item)
         if slug:
             redirects.append({'source': '/' + slug, 'destination': f'{newurl}#{items[-1]["id"]}'})
     json.dump(items, open(os.path.join(OUT, 'gallery', f'{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
