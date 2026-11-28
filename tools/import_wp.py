@@ -5,14 +5,22 @@
 
 読むもの: raw/*.json（2026-11-27 23:30 UTC に WordPress の REST API から取った写し）
 書くもの:
-  content/posts/<番号>.html   記事 153 本。頭に --- で挟んだ欄（title・date・modified・trip）。本文は HTML
+  content/posts/<番号>.html   記事 153 本。頭に --- で挟んだ欄（title・date・modified・trip・no・path）。本文は HTML
+                              no は旅の中で何本目か（日付順、1 から）。path は新しい URL（/travel/<旅>/<no>/）
   content/trips.json          旅の一覧（カテゴリ。記事のある 11 だけ）
   content/gallery/photo.json  写真のギャラリー 52 枚（並びと説明は旧サイトのまま）
   content/gallery/illust.json イラストのギャラリー 74 枚
   content/pages/*.json        表紙のお知らせ・About・Novels の中身
-  public/wp-content/uploads/… 画像（旧サイトと同じ道に置く。外から直に張られていても切れない）
+  public/images/<年>/<月>/…   画像（旧サイトの /wp-content/uploads/ の下の道をそのまま /images/ の下へ）
   public/images/livedoor/…    昔の livedoor ブログから直に読んでいた画像 58 枚を取り込んだもの
-  content/redirects.json      旧 URL → 新 URL（firebase.json に写す）
+
+URL は旧サイトに合わせない（オーナー 2026-11-28「SEOとかアクセスなんて元からなかったから、旧URLとか気にしなくていい。
+新しい整理しやすいURL構造にしていい」）。転送の表も作らない。新しい形:
+  /                     表紙
+  /travel/<旅>/         旅ごとの目次（<旅> は旧カテゴリの slug。jordan・india など）
+  /travel/<旅>/<no>/    記事
+  /photo/  /illust/     ギャラリー（一枚ごとの飛び先は #<id>）
+  /novels/  /about/
 
 移すときに変えたこと:
   - コメント（10件）は移さない（オーナー 2026-11-28「コメント10件だけ消す」）
@@ -63,7 +71,7 @@ def local_path(url):
     p = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
     if 'livedoor.blogimg.jp' in url:
         return '/images/livedoor/' + p.split('/')[-1].lower()
-    return p  # /wp-content/uploads/2015/11/DSC_0200.jpg
+    return p.replace('/wp-content/uploads/', '/images/', 1)  # /images/2015/11/DSC_0200.jpg
 
 def save_image(url):
     """原寸を取り、縮めて Exif を落として置く。返り値は (道, 幅, 高さ)。"""
@@ -141,6 +149,11 @@ def figure(img_tag, href=None):
 def clean(body):
     body = body.replace('\r', '')
     body = re.sub(r'<div class="mceTemp"></div>', '', body)
+    # 画像へのリンクの中に改行が挟まっているもの（<a><img><br></a>）を、改行を外に出して素直な形にする
+    body = re.sub(r'(<a\b[^>]*href="[^"]+\.(?:jpe?g|png|gif)"[^>]*>)\s*(?:<br\s*/?>\s*)*(<img\b[^>]*>)\s*((?:<br\s*/?>\s*)*)</a>',
+                  r'\1\2</a>\3', body, flags=re.I)
+    # 中身の無い画像へのリンク（旧サイトでも何も表示されていなかった）は外す
+    body = re.sub(r'<a\b[^>]*href="[^"]+\.(?:jpe?g|png|gif)"[^>]*>\s*((?:<br\s*/?>\s*)*)</a>', r'\1', body, flags=re.I)
     body = IMG_LINK.sub(lambda m: figure(m.group(2), html.unescape(m.group(1))), body)
     # リンクに包まれていない画像（すでに <figure> にしたものは飛ばす）
     out, pos = [], 0
@@ -155,10 +168,9 @@ def clean(body):
     body = re.sub(r'<p>((?:(?!</p>).)*?)(<figure>.*?</figure>)', lambda m: (f'<p>{m.group(1)}</p>\n' if m.group(1).strip() else '') + m.group(2) + '\n<p>', body, flags=re.S)
     body = re.sub(r'<p>\s*(<br\s*/?>\s*)*</p>', '', body)
     body = re.sub(r'<br\s*/?>', '<br>', body)
+    body = re.sub(r'<p>(\s*<br>\s*)+', '<p>', body)  # 段落の頭の空の改行（画像を外に出した跡）
     body = re.sub(r'</?div>', '', body)
     body = re.sub(r' (target|rel|title)="[^"]*"', '', body)
-    # 記事どうしのリンクは自分のサイトの道にする
-    body = re.sub(r'https?://tsam\.jp(/archives/\d+)', r'\1', body)
     body = re.sub(r'\n{3,}', '\n\n', body)
     return body.strip() + '\n'
 
@@ -171,13 +183,21 @@ def yq(s):
 # ---- 記事 ----
 os.makedirs(os.path.join(OUT, 'posts'), exist_ok=True)
 trip_count = {}
+# 旅の中の何本目か（日付順）
+order, seen = {}, {}
+for p in sorted(posts, key=lambda p: p['date']):
+    t = next(cats[c]['slug'] for c in p['categories'] if cats[c]['parent'] == 29)
+    seen[t] = seen.get(t, 0) + 1
+    order[p['id']] = seen[t]
 def do_post(p):
     trip = [cats[c]['slug'] for c in p['categories'] if cats[c]['slug'] not in ('featured-slider', 'uncategorized', 'travel')]
     if len(trip) != 1:
         raise RuntimeError(f"{p['id']} の旅が一つに決まらない: {trip}")
     title = html.unescape(p['title']['rendered']).strip()
     body = clean(p['content']['rendered'])
-    head = ['---', f'title: {yq(title)}', f"date: {ymd(p['date'])}", f"modified: {ymd(meta[p['id']]['modified'])}", f'trip: {trip[0]}', '---', '']
+    no = order[p['id']]
+    head = ['---', f'title: {yq(title)}', f"date: {ymd(p['date'])}", f"modified: {ymd(meta[p['id']]['modified'])}",
+            f'trip: {trip[0]}', f'no: {no}', f'path: /travel/{trip[0]}/{no}/', '---', '']
     open(os.path.join(OUT, 'posts', f"{p['id']}.html"), 'w', encoding='utf-8').write('\n'.join(head) + '\n' + body)
     return trip[0]
 
@@ -196,9 +216,8 @@ json.dump(trips, open(os.path.join(OUT, 'trips.json'), 'w', encoding='utf-8'), e
 # ---- ギャラリー ----
 GITEM = re.compile(r"<a href='([^']+)'><img[^>]*src=\"([^\"]+)\"[^>]*aria-describedby=\"gallery-\d+-(\d+)\"[^>]*/?></a>\s*</dt>\s*<dd[^>]*>(.*?)</dd>", re.S)
 GITEM2 = re.compile(r"<a href='([^']+)'><img[^>]*src=\"([^\"]+)\"[^>]*/?></a>\s*</dt>\s*(?:<dd[^>]*>(.*?)</dd>)?", re.S)
-redirects = []
 os.makedirs(os.path.join(OUT, 'gallery'), exist_ok=True)
-for pid, name, newurl in ((1914, 'photo', '/photo-gallery'), (1910, 'illust', '/illust')):
+for pid, name in ((1914, 'photo'), (1910, 'illust')):
     c = pages[pid]['content']['rendered']
     items = []
     for m in GITEM2.finditer(c):
@@ -209,7 +228,7 @@ for pid, name, newurl in ((1914, 'photo', '/photo-gallery'), (1910, 'illust', '/
         dest, w, h = save_image(src)
         caption = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', cap))).strip()
         slug = urllib.parse.unquote(urllib.parse.urlsplit(link).path).strip('/')
-        # id は旧サイトの単独ページの名前（dsc01710 など）。頁の中の飛び先（#dsc01710）にも使う
+        # id は旧サイトの一枚ごとの頁の名前（dsc01710 など）。頁の中の飛び先（#dsc01710）に使う
         item = {'id': slug.split('/')[-1], 'src': dest, 'width': w, 'height': h, 'caption': caption}
         # イラストの説明は「（国）イラストレーター／漫画家 ○○さんに描いていただいたイラスト」の一つの型。描いた人を分けて持つ
         a = re.match(r'(.*?)(Web漫画家|漫画家|イラストレーター)(.+?)さんに描いていただいたイラスト', caption)
@@ -217,8 +236,6 @@ for pid, name, newurl in ((1914, 'photo', '/photo-gallery'), (1910, 'illust', '/
             item['artist'] = a.group(3)
             item['artistRole'] = a.group(1) + a.group(2)
         items.append(item)
-        if slug:
-            redirects.append({'source': '/' + slug, 'destination': f'{newurl}#{items[-1]["id"]}'})
     json.dump(items, open(os.path.join(OUT, 'gallery', f'{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(name, len(items), '枚', file=sys.stderr)
 
@@ -271,7 +288,7 @@ json.dump({
     },
 }, open(os.path.join(OUT, 'pages', 'novels.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
-# ---- 残りの画像（どこからも貼られていないものも、旧 URL で直に張られている恐れがあるので置く） ----
+# ---- 残りの画像（どこからも貼られていないものも捨てずに置く。2024 年の写真など、記事に無いものがある） ----
 def try_save(m):
     try:
         save_image(m['source_url'])
@@ -280,29 +297,4 @@ def try_save(m):
 with ThreadPoolExecutor(8) as ex:
     list(ex.map(try_save, media))
 
-# ---- 旧 URL ----
-for c in cats.values():
-    if c['slug'] not in trip_count and c['parent'] == 29:
-        redirects.append({'source': f"/archives/category/travel/{c['slug']}", 'destination': '/'})
-for m in media:  # 添付ファイルの単独ページ（/dsc01710 など）。ギャラリーに無いものは、貼られている記事へ
-    slug = '/' + urllib.parse.unquote(urllib.parse.urlsplit(m['link']).path).strip('/')
-    if any(r['source'] == slug for r in redirects) or slug.startswith('/archives/'):
-        continue
-    if m.get('post') in meta:
-        redirects.append({'source': slug, 'destination': f"/archives/{m['post']}"})
-    elif m.get('post') in pages:
-        redirects.append({'source': slug, 'destination': urllib.parse.urlsplit(pages[m['post']]['link']).path.rstrip('/') or '/'})
-# WordPress が持っていた一覧の道。新しいサイトに同じものは作らないので、近い頁へ
-redirects += [
-    {'source': '/archives/category/travel', 'destination': '/'},
-    {'source': '/archives/category/:cat/page/:n', 'destination': '/archives/category/:cat'},
-    {'source': '/archives/category/travel/:cat/page/:n', 'destination': '/archives/category/travel/:cat'},
-    {'source': '/archives/author/:name', 'destination': '/about-us'},
-    {'source': '/archives/date/:rest*', 'destination': '/'},
-    {'source': '/page/:n', 'destination': '/'},
-    {'source': '/posts', 'destination': '/'},
-    {'source': '/comments/feed', 'destination': '/'},
-    {'source': '/wp-sitemap.xml', 'destination': '/sitemap.xml'},
-]
-json.dump(redirects, open(os.path.join(OUT, 'redirects.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('posts', len(posts), 'trips', len(trips), 'images', len(fetched), 'redirects', len(redirects), file=sys.stderr)
+print('posts', len(posts), 'trips', len(trips), 'images', len(fetched), file=sys.stderr)

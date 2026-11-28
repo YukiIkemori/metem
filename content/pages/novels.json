@@ -9,7 +9,7 @@
    "title": "南アジア編",
    "amazon": "https://www.amazon.co.jp/dp/B06XXPP15H",
    "cover": {
-    "src": "/wp-content/uploads/2018/12/lorien_story_01_title_b.jpg",
+    "src": "/images/2018/12/lorien_story_01_title_b.jpg",
     "width": 1250,
     "height": 2000
    },
@@ -21,7 +21,7 @@
    "title": "中欧・東欧編",
    "amazon": "https://www.amazon.co.jp/dp/B074L82FMC",
    "cover": {
-    "src": "/wp-content/uploads/2018/12/lorien_story_02_title_c.jpg",
+    "src": "/images/2018/12/lorien_story_02_title_c.jpg",
     "width": 1056,
     "height": 1690
    },
@@ -34,7 +34,7 @@
    "title": "中南米編",
    "amazon": "https://www.amazon.co.jp/dp/B07F225DMN",
    "cover": {
-    "src": "/wp-content/uploads/2018/05/lorien_story_03_title.jpg",
+    "src": "/images/2018/05/lorien_story_03_title.jpg",
     "width": 1232,
     "height": 1972
    },
@@ -47,7 +47,7 @@
   "title": "岩男潤子のハッピーフライト",
   "lead": "岩男潤子のハッピーフライトは、声優・岩男潤子さんが音楽と旅をテーマにお送りする30分プログラムです。",
   "image": {
-   "src": "/wp-content/uploads/2018/02/happy_title_001-1.png",
+   "src": "/images/2018/02/happy_title_001-1.png",
    "width": 100,
    "height": 127
   },
@@ -59,6 +59,6 @@
    "岩男潤子": "https://ja.wikipedia.org/wiki/%E5%B2%A9%E7%94%B7%E6%BD%A4%E5%AD%90",
    "ハッピーフライト": "https://www.kbs-kyoto.co.jp/radio/happy/"
   },
-  "audio": "/wp-content/uploads/2018/02/岩男潤子ラジオ（抜粋）.mp3"
+  "audio": "/images/2018/02/岩男潤子ラジオ（抜粋）.mp3"
  }
 }
