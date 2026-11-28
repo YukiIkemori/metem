@@ -4,6 +4,11 @@ import Base from '../layouts/Base.astro';
 import { SITE, novels, illusts, srcset, variant } from '../lib/site';
 
 const lines = (s: string) => s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+// 題は「〜と行く／海外旅行」で折る（狭い画面で変な所で折れないように）
+const series = (() => {
+  const k = novels.series.indexOf('行く');
+  return k > 0 ? [novels.series.slice(0, k + 2), novels.series.slice(k + 2)] : [novels.series];
+})();
 const r = novels.radio;
 // 表紙は lorienbacket さんの絵。イラストのギャラリーにも同じ絵がある（そちらで大きく見られる）
 const coverIllust = (src: string) => illusts.find((i) => i.src === src);
@@ -50,10 +55,13 @@ const jsonld = novels.books.map((b) => ({
   here="小説"
   jsonld={jsonld}
 >
-  <header class="wrap page-head">
-    <h1 class="page-title">小説</h1>
-    <p class="n-series">{novels.series}<span class="dim">Kindle版・{novels.books.length}冊</span></p>
-    <p class="page-lead">{novels.lead.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+  <header class="tone-red n-head">
+    <div class="wrap n-head-in">
+      <p class="label">小説</p>
+      <h1 class="page-title n-title">{series.map((x) => <span class="nb">{x}</span>)}</h1>
+      <p class="page-lead">{novels.lead.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+      <p class="n-meta">Kindle版・{novels.books.length}冊</p>
+    </div>
   </header>
 
   <ol class="wrap shelf">
@@ -113,11 +121,58 @@ const jsonld = novels.books.map((b) => ({
       </div>
     </div>
   </section>
+  <script>
+    // 抜粋の音声。JS があれば、日本語の小さな操作に替える（無ければブラウザの標準の操作のまま）
+    for (const box of document.querySelectorAll<HTMLElement>('[data-player]')) {
+      const audio = box.querySelector('audio')!;
+      const ui = box.querySelector<HTMLElement>('.pl-ui')!;
+      const btn = box.querySelector<HTMLButtonElement>('.pl-btn')!;
+      const label = box.querySelector<HTMLElement>('.pl-label')!;
+      const seek = box.querySelector<HTMLInputElement>('.pl-seek')!;
+      const now = box.querySelector<HTMLElement>('.pl-now')!;
+      const all = box.querySelector<HTMLElement>('.pl-all')!;
+      const mmss = (s: number) => {
+        if (!isFinite(s)) return '--:--';
+        const m = Math.floor(s / 60), r = Math.floor(s % 60);
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      };
+      audio.controls = false;
+      ui.hidden = false;
+      let dragging = false;
+      const draw = () => {
+        now.textContent = mmss(audio.currentTime);
+        all.textContent = mmss(audio.duration);
+        if (!dragging && audio.duration) seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+      };
+      const state = () => {
+        const playing = !audio.paused;
+        btn.setAttribute('aria-pressed', String(playing));
+        btn.setAttribute('aria-label', playing ? '一時停止' : '再生');
+        label.textContent = playing ? '一時停止' : '再生';
+      };
+      btn.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+      seek.addEventListener('input', () => {
+        dragging = true;
+        if (audio.duration) now.textContent = mmss((Number(seek.value) / 1000) * audio.duration);
+      });
+      seek.addEventListener('change', () => {
+        dragging = false;
+        if (audio.duration) audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+      });
+      for (const ev of ['timeupdate', 'loadedmetadata', 'durationchange']) audio.addEventListener(ev, draw);
+      for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, state);
+      draw();
+      state();
+    }
+  </script>
 </Base>
 
 <style>
-  .n-series { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; line-height: 1.4; font-feature-settings: 'palt'; }
-  .n-series .dim { font-size: 14px; font-weight: 400; }
+  .n-head { margin-top: 12px; }
+  .n-head-in { display: grid; gap: 16px; padding-block: clamp(40px, 6vw, 80px); }
+  .n-title { font-size: clamp(34px, 5.6vw, 72px); }
+  .n-head .page-lead { font-size: 17px; font-weight: 500; }
+  .n-meta { font-size: 14px; font-weight: 700; color: var(--fg2); }
 
   /* 三冊を一列に並べる（狭い画面では一冊ずつ、表紙と題を横に） */
   .shelf {
@@ -125,15 +180,15 @@ const jsonld = novels.books.map((b) => ({
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0 clamp(20px, 3vw, 48px);
-    padding-block: 12px 0;
+    padding-block: clamp(40px, 6vw, 72px) 0;
   }
   .book { display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
   .book-cover { display: block; }
-  .book-cover img { width: 100%; aspect-ratio: 5 / 8; object-fit: cover; background: var(--paper2); transition: transform 0.3s ease; }
+  .book-cover img { width: 100%; aspect-ratio: 5 / 8; object-fit: cover; background: var(--well); box-shadow: 0 16px 30px rgb(40 20 10 / 0.22); transition: transform 0.3s ease; }
   .book-cover:hover img { transform: translateY(-6px); }
-  .book-head { display: grid; gap: 4px; padding-top: 20px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
-  .book-no { font-size: 13px; font-weight: 700; color: var(--blue); }
-  .book-title { font-size: clamp(20px, 1.9vw, 26px); font-weight: 900; }
+  .book-head { display: grid; gap: 4px; padding-top: 20px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  .book-no { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
+  .book-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(22px, 2.2vw, 30px); }
   .book-buy { font-size: 14px; }
   .book-text { display: grid; gap: 1em; align-content: start; padding-top: 16px; font-size: 15px; line-height: 2; }
   .book-art a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
@@ -144,7 +199,7 @@ const jsonld = novels.books.map((b) => ({
       grid-template-rows: auto auto;
       gap: 0 18px;
       padding-block: 28px;
-      border-top: 1px solid var(--rule);
+      border-top: 1px solid var(--line);
     }
     .book:first-child { border-top: 0; padding-top: 4px; }
     .book-cover { grid-row: 1; grid-column: 1; }
@@ -153,24 +208,24 @@ const jsonld = novels.books.map((b) => ({
   }
 
   /* ラジオ */
-  .radio { margin-top: clamp(72px, 10vw, 128px); background: var(--paper2); }
+  .radio { margin-top: clamp(72px, 10vw, 128px); background: var(--well); }
   .radio-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 6vw, 72px); }
   .radio-head { display: grid; gap: 10px; align-content: start; }
-  .radio-kicker { font-size: 13px; font-weight: 700; color: var(--blue); }
-  .radio-title { font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; }
-  .radio-lead { font-size: 14px; line-height: 1.95; color: var(--ink2); max-width: 30em; }
+  .radio-kicker { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .radio-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(24px, 2.6vw, 34px); }
+  .radio-lead { font-size: 14px; line-height: 1.95; color: var(--fg2); max-width: 30em; }
   .radio-body { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 0 24px; align-items: start; }
   .radio-img { width: 100px; height: auto; }
   .radio-text { display: grid; gap: 0.6em; font-size: 15px; line-height: 2; }
   .player { margin-top: 12px; }
   .player audio { width: 100%; max-width: 420px; }
-  .pl-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-inline: 14px; background: var(--paper); border: 1px solid var(--rule2); }
+  .pl-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-inline: 14px; background: var(--bg); border: 1px solid var(--line2); }
   .pl-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px 0 0; border: 0; background: none; cursor: pointer; font-weight: 700; font-size: 15px; }
-  .pl-icon { width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent var(--ink); }
-  .pl-btn[aria-pressed='true'] .pl-icon { width: 12px; height: 14px; border: 0; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); }
+  .pl-icon { width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent var(--fg); }
+  .pl-btn[aria-pressed='true'] .pl-icon { width: 12px; height: 14px; border: 0; border-left: 4px solid var(--fg); border-right: 4px solid var(--fg); }
   .pl-label { min-width: 4.4em; text-align: left; }
-  .pl-seek { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--blue); background: none; cursor: pointer; }
-  .pl-time { color: var(--ink2); white-space: nowrap; font-size: 14px; }
+  .pl-seek { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); background: none; cursor: pointer; }
+  .pl-time { color: var(--fg2); white-space: nowrap; font-size: 14px; }
   @media (max-width: 899px) {
     .radio-in { grid-template-columns: minmax(0, 1fr); }
   }
@@ -182,47 +237,3 @@ const jsonld = novels.books.map((b) => ({
   }
 </style>
 
-<script>
-  // 抜粋の音声。JS があれば、日本語の小さな操作に替える（無ければブラウザの標準の操作のまま）
-  for (const box of document.querySelectorAll<HTMLElement>('[data-player]')) {
-    const audio = box.querySelector('audio')!;
-    const ui = box.querySelector<HTMLElement>('.pl-ui')!;
-    const btn = box.querySelector<HTMLButtonElement>('.pl-btn')!;
-    const label = box.querySelector<HTMLElement>('.pl-label')!;
-    const seek = box.querySelector<HTMLInputElement>('.pl-seek')!;
-    const now = box.querySelector<HTMLElement>('.pl-now')!;
-    const all = box.querySelector<HTMLElement>('.pl-all')!;
-    const mmss = (s: number) => {
-      if (!isFinite(s)) return '--:--';
-      const m = Math.floor(s / 60), r = Math.floor(s % 60);
-      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-    };
-    audio.controls = false;
-    ui.hidden = false;
-    let dragging = false;
-    const draw = () => {
-      now.textContent = mmss(audio.currentTime);
-      all.textContent = mmss(audio.duration);
-      if (!dragging && audio.duration) seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
-    };
-    const state = () => {
-      const playing = !audio.paused;
-      btn.setAttribute('aria-pressed', String(playing));
-      btn.setAttribute('aria-label', playing ? '一時停止' : '再生');
-      label.textContent = playing ? '一時停止' : '再生';
-    };
-    btn.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
-    seek.addEventListener('input', () => {
-      dragging = true;
-      if (audio.duration) now.textContent = mmss((Number(seek.value) / 1000) * audio.duration);
-    });
-    seek.addEventListener('change', () => {
-      dragging = false;
-      if (audio.duration) audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
-    });
-    for (const ev of ['timeupdate', 'loadedmetadata', 'durationchange']) audio.addEventListener(ev, draw);
-    for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, state);
-    draw();
-    state();
-  }
-</script>

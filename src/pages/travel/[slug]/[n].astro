@@ -84,11 +84,13 @@ const jsonld = [
 
 <style>
   .post { max-width: calc(720px + 2 * var(--gutter)); }
-  .post-head { display: grid; gap: 12px; padding-block: clamp(16px, 3vw, 40px) clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--rule); margin-bottom: clamp(28px, 4vw, 48px); }
+  .post-head { display: grid; gap: 12px; padding-block: clamp(16px, 3vw, 40px) clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 48px); }
   .post-trip { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 14px; }
-  .post-trip a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-  .post-title { font-size: clamp(26px, 3.8vw, 40px); font-weight: 900; line-height: 1.35; }
-  .post-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--ink2); }
+  .post-trip a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; }
+  .post-trip a::before { content: ''; width: 28px; height: 3px; background: currentColor; }
+  .post-trip a:hover { text-decoration: underline; }
+  .post-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(27px, 3.6vw, 42px); line-height: 1.32; letter-spacing: 0.01em; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--fg2); }
 
   .prose { font-size: 16px; line-height: 2.05; letter-spacing: 0.03em; }
   .prose :global(p) { margin: 0 0 1.75em; }
@@ -96,7 +98,7 @@ const jsonld = [
     margin: 2.4em calc((100% - min(960px, 100vw - 2 * var(--gutter))) / 2);
   }
   .prose :global(.fig a) { display: block; cursor: zoom-in; }
-  .prose :global(.fig img) { margin-inline: auto; width: auto; max-height: 86svh; background: var(--paper2); }
+  .prose :global(.fig img) { margin-inline: auto; width: auto; max-height: 86svh; background: var(--well); }
   .prose :global(.fig-narrow img) { max-width: min(100%, 640px); }
   @media (min-width: 900px) {
     .prose { font-size: 17px; }
@@ -104,9 +106,9 @@ const jsonld = [
 
   .pn-wrap { max-width: calc(960px + 2 * var(--gutter)); display: grid; gap: 16px; justify-items: center; padding-top: clamp(40px, 6vw, 72px); }
   .pn-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .pn { display: grid; gap: 4px; align-content: start; padding: 18px 20px; background: var(--paper2); color: var(--ink); text-decoration: none; }
+  .pn { display: grid; gap: 4px; align-content: start; padding: 18px 20px; background: var(--well); color: var(--fg); text-decoration: none; }
   .pn.next { text-align: right; }
-  .pn-dir { font-size: 13px; font-weight: 700; color: var(--blue); }
-  .pn-t { font-size: 17px; font-weight: 700; line-height: 1.5; font-feature-settings: 'palt'; }
-  .pn:hover .pn-t { color: var(--blue); text-decoration: underline; }
+  .pn-dir { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .pn-t { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 18px; line-height: 1.45; font-feature-settings: 'palt'; }
+  .pn:hover .pn-t { color: var(--accent); text-decoration: underline; }
 </style>

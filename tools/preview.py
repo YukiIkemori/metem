@@ -1,6 +1,6 @@
 """見本（本番ではない場所に置く写し）を作る。本番に出す前に、動きごと見てもらうためのもの。
 
-使い方: `npm run build` のあと `python3 tools/preview.py <出力先のフォルダ> [旅 ...]`（旅は URL の名前。jordan など）
+使い方: `npm run build` のあと `python3 tools/preview.py <出力先のフォルダ> [--title=見本の名前] [旅 ...]`（旅は URL の名前。jordan など）
   <フォルダ>/index.html   … 表紙（置き場所の側が <html> や <head> を足すので、中身だけ）
   <フォルダ>/<頁>.html     … ほかの頁（一枚ずつ完全な HTML。旅は travel/<旅>.html、記事は travel/<旅>/<n>.html）
                              サイトは /travel/<旅>/ のフォルダの形だが、置き場所がフォルダの index.html を開くとは限らないので、ファイルの形に直す
@@ -16,9 +16,12 @@ dist/ の頁から、外の置き場所でも動く形に直す:
 import glob, json, os, re, shutil, sys
 
 out = sys.argv[1]
-keep = set(sys.argv[2:])
+opts = [a for a in sys.argv[2:] if a.startswith('--title=')]
+TITLE = opts[0].split('=', 1)[1] if opts else 'tsam.jp 新サイト 見本'
+keep = set(a for a in sys.argv[2:] if not a.startswith('--'))
 DIST = 'dist'
-FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">'
+# 頁の <head> の書体の読み込みをそのまま使う（書体を替えたときに、ここを直し忘れないように）
+FONTS = re.search(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]+"\s*/?>', open(f'{DIST}/index.html', encoding='utf-8').read()).group(0)
 RENAME = {}  # 元の道 → 見本での道
 
 pages = ['index', 'travel', 'photo', 'illust', 'novels', 'about']
@@ -108,6 +111,7 @@ for page in pages + ['sample']:
     html_attrs = re.search(r'<html([^>]*)>', h).group(1)
     title = re.search(r'<title>([^<]*)</title>', head).group(1)
     head_js = ''.join(re.findall(r'<script(?: is:inline)?>(.*?)</script>', head, re.S))
+    body_attrs = re.search(r'<body([^>]*)>', h).group(1)  # 頁の地（イラストの頁は夜）を写す
     body = re.search(r'<body[^>]*>(.*)</body>', h, re.S).group(1)
     if page == 'sample':
         title = "見本に入っていないページ｜There's something about Metem"
@@ -119,7 +123,7 @@ for page in pages + ['sample']:
     css = css_of(head)
     if page == 'index':
         doc = (
-            f'<title>tsam.jp 新サイト 見本</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n{FONTS}\n'
+            f'<title>{TITLE}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n{FONTS}\n'
             f'<style>{css}</style>\n'
             f'<script>document.documentElement.lang="ja";{head_js}</script>\n'
             f'{body}'
@@ -139,7 +143,7 @@ for page in pages + ['sample']:
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         f'<title>{title}</title>{FONTS}<link rel="stylesheet" href="{"../" * depth}{css_cache[key]}">'
         + (f'<script>{head_js}</script>' if head_js else '')
-        + f'</head>\n<body>{body}</body></html>\n'
+        + f'</head>\n<body{body_attrs}>{body}</body></html>\n'
     )
     open(os.path.join(out, name), 'w', encoding='utf-8').write(doc)
     names.append(name)

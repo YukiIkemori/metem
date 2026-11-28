@@ -1,7 +1,8 @@
 ---
 // 旅行記の目次。11 の旅を新しい順に、旅ごとの説明・行った場所・全部の記事への線と一緒に並べる。
+// 旅の表紙は、lorienbacket さんがその旅の場所を描いた絵があれば絵、無ければ記事の写真（三稿目。イラストを先に出す）。
 import Base from '../layouts/Base.astro';
-import { SITE, trips, posts, firstYear, lastYear, srcset, variant, jpRange, dayOf } from '../lib/site';
+import { SITE, trips, posts, firstYear, lastYear, srcset, variant, jpRange, dayOf, year } from '../lib/site';
 
 const description = `旅行記${posts.length}本の目次。${firstYear}年のポルトガル・モロッコ・スペインから${lastYear}年のヨルダンまで、ユウキとメテムの${trips.length}の旅を新しい順に。旅ごとに行った場所と全部の記事を並べています。`;
 const jsonld = [
@@ -32,19 +33,23 @@ const jsonld = [
 >
   <header class="wrap page-head">
     <h1 class="page-title">旅行記</h1>
-    <p class="page-meta">{firstYear}〜{lastYear}年・{trips.length}の旅・{posts.length}本</p>
+    <p class="page-meta">{firstYear}〜{lastYear}年・{trips.length}の旅・{posts.length}本。新しい旅から順に並べています。</p>
   </header>
 
   <div class="wrap">
     <ol class="tl">
-      {trips.map((t, i) => (
+      {trips.map((t, i) => {
+        const im = t.art ?? t.cover;
+        return (
         <li class="tl-trip">
           <a class="tl-cover" href={t.url} tabindex="-1" aria-hidden="true">
-            <img src={variant(t.cover.src, 600)} srcset={srcset(t.cover)} sizes="(min-width: 900px) 380px, 100vw" width={t.cover.width} height={t.cover.height} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            <img src={variant(im.src, 600)} srcset={srcset(im)} sizes="(min-width: 900px) 400px, 100vw" width={im.width} height={im.height} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            {t.art && <span class="tl-art">絵：{t.art.artist}さん</span>}
           </a>
           <div class="tl-text">
-            <p class="tl-meta num">{jpRange(t.from, t.to)}・全{t.count}本</p>
+            <p class="tl-yr num">{year(t.from)}</p>
             <h2 id={`t-${t.slug}`} class="tl-name"><a href={t.url}>{t.name}</a></h2>
+            <p class="tl-meta num">{jpRange(t.from, t.to)}・全{t.count}本</p>
             <p class="tl-places">{t.places.join('、')}</p>
             <p class="tl-desc">{t.description}</p>
             <ol class="tl-days">
@@ -52,27 +57,32 @@ const jsonld = [
             </ol>
           </div>
         </li>
-      ))}
+        );
+      })}
     </ol>
   </div>
 </Base>
 
 <style>
-  .tl { list-style: none; border-top: 2px solid var(--ink); }
+  .tl { list-style: none; border-top: 3px solid var(--fg); }
   .tl-trip {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 20px clamp(24px, 4vw, 56px);
-    padding-block: clamp(28px, 4vw, 48px);
-    border-bottom: 1px solid var(--rule);
+    padding-block: clamp(32px, 4.5vw, 56px);
+    border-bottom: 1px solid var(--line);
   }
-  .tl-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper2); }
+  .tl-cover { position: relative; display: block; align-self: start; overflow: hidden; }
+  .tl-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--well); transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tl-cover:hover img { transform: scale(1.03); }
+  .tl-art { position: absolute; top: 0; right: 0; padding: 3px 10px; background: var(--night); color: var(--moon); font-size: 12px; font-weight: 700; line-height: 1.6; }
   .tl-text { display: grid; gap: 8px; align-content: start; min-width: 0; }
-  .tl-meta { font-size: 13px; color: var(--ink2); }
-  .tl-name { font-size: clamp(24px, 2.8vw, 34px); font-weight: 900; line-height: 1.3; }
-  .tl-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
-  .tl-name a:hover { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; }
-  .tl-places { font-size: 14px; color: var(--ink2); }
+  .tl-yr { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(28px, 3vw, 40px); line-height: 1; color: var(--red-t); }
+  .tl-meta { font-size: 14px; font-weight: 700; }
+  .tl-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(24px, 2.8vw, 36px); line-height: 1.3; }
+  .tl-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: none; }
+  .tl-name a:hover { color: var(--accent); }
+  .tl-places { font-size: 14px; color: var(--fg2); }
   .tl-desc { font-size: 15px; line-height: 1.9; max-width: 40em; margin-top: 4px; }
   .tl-days { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .tl-days a {
@@ -80,12 +90,12 @@ const jsonld = [
     align-items: center;
     min-height: 44px;
     padding: 4px 12px;
-    border: 1px solid var(--rule2);
-    color: var(--ink);
+    border: 1px solid var(--line2);
+    color: var(--fg);
     font-size: 14px;
     text-decoration: none;
   }
-  .tl-days a:hover { border-color: var(--blue); color: var(--blue); }
+  .tl-days a:hover { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 759px) {
     .tl-trip { grid-template-columns: minmax(0, 1fr); }
   }

@@ -139,7 +139,8 @@ export const posts: Post[] = fs
 type TripRaw = { slug: string; name: string; count: number; from: string; to: string; description: string; places: string[] };
 export type Trip = TripRaw & {
   posts: Post[]; // 古い順（旅の一日目から）
-  cover: Img & { alt: string };
+  cover: Img & { alt: string }; // その旅の記事に載っている写真から一枚
+  art?: GalleryItem; // その旅で行った場所を描いた lorienbacket さんの絵（ある旅だけ。表紙では写真より先に使う）
   url: string;
 };
 
@@ -215,9 +216,25 @@ export const artists = (() => {
 export const home = json('content/pages/home.json') as {
   news: { date: string; text: string }[];
 };
-/** 表紙の写真（見た目の側で選ぶ。curation.json の hero） */
-export const hero = photoById.get(curation.hero)!;
-if (!hero) throw new Error('表紙の写真が無い: ' + curation.hero);
+// ---- 表紙に出す絵（見た目の側で選ぶ。curation.json） ---------------------------
+const pick = (id: string) => {
+  const it = illustById.get(id);
+  if (!it) throw new Error('イラストが無い: ' + id);
+  return it;
+};
+/** 表紙の一番上に掛ける絵。列ごと */
+export const wall = (curation.wall as string[][]).map((col) => col.map(pick));
+/** 二人の紹介に添える絵 */
+export const duo = pick(curation.duo);
+/** 「38人が描いた、メテム」に大きく出す絵 */
+export const showcase = (curation.showcase as string[]).map(pick);
+/** SNS で共有されたときの既定の絵 */
+export const og = pick(curation.og);
+for (const [slug, id] of Object.entries(curation.tripArt as Record<string, string>)) {
+  const t = tripBySlug.get(slug);
+  if (!t) throw new Error('旅が無い: ' + slug);
+  t.art = pick(id);
+}
 
 export const about = json('content/pages/about.json') as {
   people: { name: string; lines: string[] }[];

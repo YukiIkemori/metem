@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, trips, year, hero, variant } from '../lib/site';
+import { SITE, trips, year, og, variant } from '../lib/site';
 
 type Crumb = { name: string; href: string };
 interface Props {
@@ -17,22 +17,28 @@ interface Props {
   here?: string; // パンくずの最後（この頁）の名前
   jsonld?: object[]; // この頁の構造化データ（パンくずは crumbs から足す）
   noindex?: boolean;
+  tone?: 'paper' | 'night'; // 頁の地。イラストの頁は夜（絵が映える暗い地）
+  flush?: boolean; // 頁の終わりが色の帯で、地（フッター）との間を空けないとき
 }
 const {
   title, description, path, current, image, imageAlt, type = 'website', published, modified,
-  crumbs, here, jsonld = [], noindex = false,
+  crumbs, here, jsonld = [], noindex = false, tone = 'paper', flush = false,
 } = Astro.props;
+// 並びはイラストが先（三稿目。このサイトの主役はイラスト）
 const nav = [
-  { key: 'travel', href: '/travel/', label: '旅行記' },
-  { key: 'photo', href: '/photo/', label: '写真' },
   { key: 'illust', href: '/illust/', label: 'イラスト' },
+  { key: 'travel', href: '/travel/', label: '旅行記' },
   { key: 'novels', href: '/novels/', label: '小説' },
+  { key: 'photo', href: '/photo/', label: '写真' },
   { key: 'about', href: '/about/', label: 'プロフィール' },
 ];
+// 英語の名前は「There's something／about Metem」で折る（狭い画面で二行に積むとき、変な所で折れないように）
+const cut = SITE.name.indexOf(' about');
+const logoEn = cut > 0 ? [SITE.name.slice(0, cut), SITE.name.slice(cut + 1)] : [SITE.name];
 const abs = (p: string) => new URL(p, SITE.url).href;
 const canonical = abs(path);
-const ogImage = abs(image ?? variant(hero.src, 1200)); // 無い頁は表紙の写真
-const ogAlt = image ? imageAlt : hero.alt;
+const ogImage = abs(image ?? variant(og.src, 1200)); // 無い頁はメテムの絵（curation.json の og）
+const ogAlt = image ? imageAlt : og.alt;
 const ld = [...jsonld];
 if (crumbs && here) {
   ld.push({
@@ -58,7 +64,7 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#16172b" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:type" content={type} />
@@ -74,16 +80,16 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/feed.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" />
     {ld.map((o) => <script type="application/ld+json" set:html={ldJson(o)} />)}
     <slot name="head" />
   </head>
-  <body>
+  <body class={tone === 'night' ? 'tone-night' : undefined}>
     <a class="skip" href="#main">本文へ</a>
     <header class="head">
       <div class="wrap head-in">
         <a class="logo" href="/">
-          <span class="logo-en">{SITE.name}</span>
+          <span class="logo-en"><span class="nb">{logoEn[0]}</span>{logoEn[1] && <>{' '}<span class="nb">{logoEn[1]}</span></>}</span>
           <span class="logo-ja">{SITE.ja}</span>
         </a>
         <nav class="nav" aria-label="サイトの目次">
@@ -105,10 +111,10 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
       <slot />
     </main>
 
-    <footer class="foot">
+    <footer class:list={['foot', { flush }]}>
       <div class="wrap foot-in">
         <a class="logo" href="/">
-          <span class="logo-en">{SITE.name}</span>
+          <span class="logo-en"><span class="nb">{logoEn[0]}</span>{logoEn[1] && <>{' '}<span class="nb">{logoEn[1]}</span></>}</span>
           <span class="logo-ja">{SITE.ja}</span>
         </a>
         <nav class="foot-nav" aria-label="サイトの目次（下）">
@@ -123,21 +129,26 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
       <div class="menu-in">
         <div class="menu-top">
           <a class="logo" href="/">
-            <span class="logo-en">{SITE.name}</span>
+            <span class="logo-en"><span class="nb">{logoEn[0]}</span>{logoEn[1] && <>{' '}<span class="nb">{logoEn[1]}</span></>}</span>
             <span class="logo-ja">{SITE.ja}</span>
           </a>
           <button class="menu-close" type="button" data-close>閉じる <span aria-hidden="true">×</span></button>
         </div>
         <ul class="menu-list">
           <li><a href="/">表紙</a></li>
-          <li><a href="/travel/">旅行記 <span class="dim">{trips.length}の旅</span></a>
-            <ul class="menu-trips">
-              {trips.map((t) => (
-                <li><a href={t.url}><span class="dim num">{year(t.from)}</span><span>{t.name}</span></a></li>
-              ))}
-            </ul>
-          </li>
-          {nav.slice(1).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          {nav.map((n) =>
+            n.key === 'travel' ? (
+              <li><a href="/travel/">旅行記 <span class="dim">{trips.length}の旅</span></a>
+                <ul class="menu-trips">
+                  {trips.map((t) => (
+                    <li><a href={t.url}><span class="dim num">{year(t.from)}</span><span>{t.name}</span></a></li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li><a href={n.href}>{n.label}</a></li>
+            ),
+          )}
         </ul>
       </div>
     </dialog>

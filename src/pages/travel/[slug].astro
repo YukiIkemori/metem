@@ -1,5 +1,6 @@
 ---
 // 旅の目次（/travel/<旅>/）。旅の説明と、一日ずつの記事の一覧。
+// 表紙は、lorienbacket さんがその旅の場所を描いた絵があれば絵（イラストの頁へ線を張る）、無ければ記事の写真。
 import Base from '../../layouts/Base.astro';
 import { SITE, trips, srcset, variant, jpRange, jpDate, dayOf, titleWith, type Trip } from '../../lib/site';
 
@@ -11,6 +12,8 @@ const k = trips.indexOf(trip);
 const newer = trips[k - 1];
 const older = trips[k + 1];
 const md = (iso: string) => jpDate(iso).replace(/^\d+年/, '');
+const face = trip.art ?? trip.cover;
+const faceAlt = trip.art ? trip.art.alt : trip.cover.alt || `${trip.name}の写真`;
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -19,7 +22,7 @@ const jsonld = [
     description: trip.description,
     url: `${SITE.url}${trip.url}`,
     inLanguage: 'ja',
-    image: `${SITE.url}${variant(trip.cover.src, 1200)}`,
+    image: `${SITE.url}${variant(face.src, 1200)}`,
     isPartOf: { '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/` },
     about: trip.places.map((name) => ({ '@type': 'Place', name })),
     temporalCoverage: `${trip.from}/${trip.to}`,
@@ -36,29 +39,31 @@ const jsonld = [
   description={trip.description}
   path={trip.url}
   current="travel"
-  image={variant(trip.cover.src, 1200)}
-  imageAlt={trip.cover.alt || `${trip.name}の写真`}
+  image={variant(face.src, 1200)}
+  imageAlt={faceAlt}
   crumbs={[{ name: '表紙', href: '/' }, { name: '旅行記', href: '/travel/' }]}
   here={trip.name}
   jsonld={jsonld}
 >
   <div class="wrap trip">
     <header class="trip-head">
-      <h1 class="page-title">{trip.name}</h1>
+      <p class="label">旅行記</p>
+      <h1 class="trip-title">{trip.name}</h1>
       <p class="trip-meta num">{jpRange(trip.from, trip.to)}・全{trip.count}本</p>
       <p class="trip-places">{trip.places.join('、')}</p>
       <p class="trip-desc">{trip.description}</p>
     </header>
     <figure class="trip-cover">
       <img
-        src={variant(trip.cover.src, 1200)}
-        srcset={srcset(trip.cover)}
-        sizes="(min-width: 1200px) 620px, (min-width: 900px) 52vw, 100vw"
-        width={trip.cover.width}
-        height={trip.cover.height}
-        alt={trip.cover.alt}
+        src={variant(face.src, 1200)}
+        srcset={srcset(face)}
+        sizes="(min-width: 1240px) 640px, (min-width: 900px) 52vw, 100vw"
+        width={face.width}
+        height={face.height}
+        alt={faceAlt}
         fetchpriority="high"
       />
+      {trip.art && <figcaption><a href={`/illust/#${trip.art.id}`}>絵：{trip.art.artist}さん（イラストの頁で大きく見る）</a></figcaption>}
     </figure>
   </div>
 
@@ -111,54 +116,62 @@ const jsonld = [
     padding-top: clamp(16px, 3vw, 40px);
   }
   .trip-head { display: grid; gap: 10px; }
+  .trip-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.2; letter-spacing: 0.01em; }
   .trip-meta { font-size: 15px; font-weight: 700; }
-  .trip-places { font-size: 14px; color: var(--ink2); }
+  .trip-places { font-size: 14px; color: var(--fg2); }
   .trip-desc { font-size: 16px; line-height: 1.95; margin-top: 8px; max-width: 34em; }
   .trip-cover { margin: 0; }
-  .trip-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper2); }
+  .trip-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--well); box-shadow: 14px 14px 0 var(--gold); }
+  .trip-cover figcaption { margin-top: 18px; font-size: 13px; }
+  .trip-cover figcaption a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg2); }
+  .trip-cover figcaption a:hover { color: var(--accent); }
   @media (max-width: 899px) {
     .trip { grid-template-columns: minmax(0, 1fr); }
     .trip-cover { margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))) calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px))); }
+    .trip-cover img { box-shadow: none; }
+    .trip-cover figcaption { padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); margin-top: 6px; }
   }
 
   .days-wrap { padding-top: clamp(44px, 6vw, 80px); }
-  .days-title { font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  .days-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(24px, 2.8vw, 34px); padding-bottom: 14px; border-bottom: 3px solid var(--fg); }
   .days { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
   .day {
     display: grid;
-    grid-template-columns: 2.4em minmax(0, 1fr) 120px;
+    grid-template-columns: 44px minmax(0, 1fr) 120px;
     gap: 14px;
     align-items: center;
     min-height: 96px;
     padding-block: 12px;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    color: var(--fg);
     text-decoration: none;
   }
-  .d-no { font-size: 20px; font-weight: 700; color: var(--blue); text-align: right; }
+  .d-no { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 22px; color: var(--red-t); text-align: right; white-space: nowrap; letter-spacing: 0; }
   .d-text { display: grid; gap: 2px; min-width: 0; }
   .d-name { font-size: 18px; font-weight: 700; line-height: 1.5; font-feature-settings: 'palt'; }
-  .day:hover .d-name { color: var(--blue); text-decoration: underline; }
-  .d-sub { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; color: var(--ink2); line-height: 1.7; }
-  .d-img { width: 120px; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper2); }
+  .day:hover .d-name { color: var(--accent); text-decoration: underline; }
+  .d-sub { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; color: var(--fg2); line-height: 1.7; }
+  .d-img { width: 120px; aspect-ratio: 3 / 2; object-fit: cover; background: var(--well); }
   .d-none { display: block; background: none; }
   @media (max-width: 899px) {
     .days { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 479px) {
-    .day { grid-template-columns: 1.6em minmax(0, 1fr) 88px; gap: 12px; }
+    .day { grid-template-columns: 30px minmax(0, 1fr) 88px; gap: 12px; }
     .d-no { font-size: 17px; }
     .d-name { font-size: 16px; }
     .d-img { width: 88px; }
   }
 
   .others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: clamp(48px, 6vw, 80px); }
-  .other { display: grid; gap: 4px; padding: 18px 20px; background: var(--paper2); color: var(--ink); text-decoration: none; }
+  .other { display: grid; gap: 4px; padding: 20px 22px; background: var(--night); color: var(--moon); text-decoration: none; }
+  .other .o-dir { color: var(--gold); }
+  .other .o-meta { color: var(--moon2); }
   .other.next { grid-column: 2; text-align: right; }
-  .o-dir { font-size: 13px; color: var(--blue); font-weight: 700; }
-  .o-name { font-size: 18px; font-weight: 700; line-height: 1.5; }
-  .other:hover .o-name { color: var(--blue); text-decoration: underline; }
-  .o-meta { font-size: 13px; color: var(--ink2); }
+  .o-dir { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .o-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 20px; line-height: 1.45; }
+  .other:hover .o-name { color: var(--gold); }
+  .o-meta { font-size: 13px; color: var(--fg2); }
   @media (max-width: 559px) {
     .others { grid-template-columns: minmax(0, 1fr); }
     .other.next { grid-column: auto; }

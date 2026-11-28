@@ -1,8 +1,9 @@
 ---
 // プロフィール。文言は旧サイトの /about-us のまま（content/pages/about.json）。
-// 絵は九井諒子さんの一枚（イラストのギャラリーの 3 番）。絵の中に、このサイトの名前が書いてある。
+// 三稿目：表紙の「ユウキとメテム」と同じ組み方（二人の札＝夜と赤、詩織さんの二人の絵）。
+// 下に九井諒子さんの一枚（イラストのギャラリーの 3 番）。絵の中に、このサイトの名前が書いてある。
 import Base from '../layouts/Base.astro';
-import { SITE, about, illustById, srcset, variant } from '../lib/site';
+import { SITE, about, duo, illustById, srcset, variant } from '../lib/site';
 
 const plate = illustById.get('metem_04')!;
 const [yuki, metem] = about.people;
@@ -31,65 +32,92 @@ const jsonld = [
   description={description}
   path="/about/"
   current="about"
-  image={variant(plate.src, 1200)}
-  imageAlt={plate.alt}
+  image={variant(duo.src, 1200)}
+  imageAlt={duo.alt}
   crumbs={[{ name: '表紙', href: '/' }]}
   here="プロフィール"
   jsonld={jsonld}
 >
   <header class="wrap page-head">
-    <h1 class="page-title">プロフィール</h1>
+    <p class="label">プロフィール</p>
+    <h1 class="page-title">ユウキとメテム</h1>
   </header>
 
   <div class="wrap about">
+    <figure class="about-fig">
+      <a href={`/illust/#${duo.id}`}>
+        <img
+          src={variant(duo.src, 1200)}
+          srcset={srcset(duo)}
+          sizes="(min-width: 1240px) 470px, (min-width: 900px) 38vw, 88vw"
+          width={duo.width}
+          height={duo.height}
+          alt={duo.alt}
+          fetchpriority="high"
+        />
+      </a>
+      <figcaption>絵：{duo.artist}さん</figcaption>
+    </figure>
+
     <div class="people">
       {about.people.map((p, i) => (
-        <section class="person" aria-labelledby={`p-${i}`}>
+        <section class:list={['person', i === 0 ? 'person-a' : 'person-b']} aria-labelledby={`p-${i}`}>
           <h2 id={`p-${i}`} class="person-name">{p.name}</h2>
+          <p class="person-tag">{p.lines[0]}</p>
           <ul class="person-lines">
-            {p.lines.map((l) => <li>{l}</li>)}
+            {p.lines.slice(1).map((l) => <li>{l}</li>)}
           </ul>
         </section>
       ))}
-      <section class="person" aria-labelledby="p-c">
-        <h2 id="p-c" class="person-name">連絡先</h2>
+      <section class="contact" aria-labelledby="p-c">
+        <h2 id="p-c" class="contact-title">連絡先</h2>
         <p class="mail">メール：<a href={`mailto:${about.mail}`}>{about.mail}</a></p>
       </section>
     </div>
-
-    <figure class="plate">
-      <a href={`/illust/#${plate.id}`}>
-        <img
-          src={variant(plate.src, 1200)}
-          srcset={srcset(plate)}
-          sizes="(min-width: 900px) 560px, 100vw"
-          width={plate.width}
-          height={plate.height}
-          alt={plate.alt}
-          loading="lazy"
-          decoding="async"
-        />
-      </a>
-      <figcaption>{plate.artist}さんのイラスト</figcaption>
-    </figure>
   </div>
+
+  <figure class="wrap plate">
+    <a href={`/illust/#${plate.id}`}>
+      <img
+        src={variant(plate.src, 1200)}
+        srcset={srcset(plate)}
+        sizes="(min-width: 1240px) 1140px, 100vw"
+        width={plate.width}
+        height={plate.height}
+        alt={plate.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+    <figcaption>絵：{plate.artist}さん</figcaption>
+  </figure>
 </Base>
 
 <style>
-  .about { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(28px, 5vw, 72px); align-items: start; }
-  .people { display: grid; gap: clamp(36px, 5vw, 56px); }
-  .person { display: grid; gap: 10px; }
-  .person-name { font-size: clamp(24px, 2.6vw, 32px); font-weight: 900; }
-  .person-lines { list-style: none; border-top: 2px solid var(--ink); }
-  .person-lines li { padding-block: 10px; border-bottom: 1px solid var(--rule); font-size: 16px; line-height: 1.85; }
-  .person-lines li:first-child { color: var(--ink2); }
-  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); font-size: 16px; }
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(36px, 5.5vw, 88px); align-items: start; }
+  .about-fig { margin: 0 18px 0 0; }
+  .about-fig a { display: block; box-shadow: 18px 18px 0 var(--gold); cursor: zoom-in; }
+  .about-fig img { width: 100%; background: var(--well); }
+  .about-fig figcaption { margin-top: 30px; font-size: 13px; color: var(--fg2); }
+  .people { display: grid; gap: 16px; }
+  .person { display: grid; gap: 10px; padding: 26px 26px 28px; }
+  .person-a { background: var(--night); color: var(--moon); }
+  .person-b { background: var(--red); color: #ffffff; }
+  .person-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(34px, 4vw, 52px); line-height: 1.1; letter-spacing: 0.04em; }
+  .person-tag { justify-self: start; padding: 2px 10px; font-size: 14px; font-weight: 700; background: rgb(255 255 255 / 0.16); }
+  .person-lines { list-style: none; display: grid; gap: 6px; font-size: 16px; line-height: 1.85; }
+  .person-lines li { padding-left: 1em; text-indent: -1em; }
+  .person-lines li::before { content: '・'; }
+  .contact { display: grid; gap: 6px; padding-top: 18px; }
+  .contact-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 22px; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; border-top: 3px solid var(--fg); border-bottom: 1px solid var(--line); font-size: 16px; }
   .mail a { display: inline-flex; align-items: center; min-height: 52px; font-size: 18px; font-weight: 700; }
-  .plate { margin: 0; }
+  .plate { margin-top: clamp(56px, 8vw, 96px); }
   .plate a { display: block; cursor: zoom-in; }
-  .plate img { width: 100%; background: var(--paper2); }
-  .plate figcaption { padding-top: 8px; font-size: 13px; color: var(--ink2); }
+  .plate img { width: 100%; background: var(--well); }
+  .plate figcaption { padding-top: 8px; font-size: 13px; color: var(--fg2); }
   @media (max-width: 899px) {
     .about { grid-template-columns: minmax(0, 1fr); }
+    .about-fig { max-width: 520px; }
   }
 </style>

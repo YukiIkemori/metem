@@ -1,6 +1,62 @@
 {
- "_": "見た目の側で決めたこと（中身は content/ のまま）。hero は表紙の写真（写真のギャラリーの id）。オーナーの説明に「一番お気に入りの場所」とあるテオティワカンにした（2026-11-28、オーナー「トップ絵、変えてもいいし」。旧サイトの表紙のイラストは content/pages/home.json に残してある）。pairs は、lorienbacket さんのイラスト12枚と、それが描いている場所の写真の組。並びはイラストのギャラリーの順。拡大画面の「同じ場所の写真／イラスト」に使う。pairs の trip は、その場所を書いた旅行記がある旅（フランス・ギリシャ・トルコは旅行記が無いので付けていない）。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。",
- "hero": "dsc01710",
+ "_": "見た目の側で決めたこと（中身は content/ のまま）。2026-11-28 の三稿目（オーナー「写真よりもイラストを前面に押し出したい」「構成も色味もシンプルすぎる」）で、表紙の主役を写真からイラストに替えた。wall は表紙の一番上に掛ける絵（四列に分けて掛ける。狭い画面では最初の三列だけ）。duo は二人の紹介に添える絵（ユウキとメテムが二人とも描かれている一枚）。showcase は「38人が描いた、メテム」に大きく出す絵（一枚目が一番大きい）。表紙の中で同じ絵が二度出ないように分けてある。tripArt は、旅の表紙に使う lorienbacket さんの絵（その旅で行った場所を描いた一枚。絵の無い旅は covers の写真）。og は SNS で共有されたときの既定の絵。pairs は、lorienbacket さんのイラスト12枚と、それが描いている場所の写真の組。並びはイラストのギャラリーの順。拡大画面の「同じ場所の写真／イラスト」に使う。pairs の trip は、その場所を書いた旅行記がある旅（フランス・ギリシャ・トルコは旅行記が無いので付けていない）。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。",
+ "wall": [
+  [
+   "yoshioka_a",
+   "kiuko",
+   "com",
+   "hwei_01",
+   "usotsuki_s",
+   "runta"
+  ],
+  [
+   "metem_7714",
+   "samille_02_s",
+   "romiy_red",
+   "haco-2",
+   "pp-3",
+   "yume"
+  ],
+  [
+   "matazo_01",
+   "lorien_sea-2",
+   "sakimori_01_s",
+   "hone",
+   "metem01",
+   "nagomu"
+  ],
+  [
+   "romiy_yellow-2",
+   "kudo",
+   "jn3",
+   "clumselly_c",
+   "samille",
+   "hao",
+   "seto_01"
+  ]
+ ],
+ "duo": "shiori_02_a",
+ "showcase": [
+  "romiy",
+  "matazo_02",
+  "warashi",
+  "ten_02",
+  "metem_06",
+  "34781962",
+  "lorien",
+  "metem_hasya_02",
+  "fori_01",
+  "denq"
+ ],
+ "tripArt": {
+  "central-eastern-europe": "lorien_croatia-4",
+  "sri-lanka": "lorien_srilanka-4",
+  "mexico-cuba": "lorien_mexico_txt",
+  "chile-bolivia": "lorien_chili",
+  "benelux-scandinavia-baltic": "lorien_sweden-2",
+  "portugal-morocco-spain": "lorien_spain"
+ },
+ "og": "romiy",
  "pairs": [
   {
    "photo": "dsc01710",

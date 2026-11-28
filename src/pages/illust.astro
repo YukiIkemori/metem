@@ -1,5 +1,6 @@
 ---
 // イラストのギャラリー。並びと説明は旧サイトのまま（content/gallery/illust.json）。描いた方で絞り込める。
+// 地は夜（三稿目。絵の色が一番映える暗い地にする。拡大画面も同じ暗さなので、開いても目がくらまない）。
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Viewer, { type ViewItem } from '../components/Viewer.astro';
@@ -50,11 +51,12 @@ const jsonld = [
   crumbs={[{ name: '表紙', href: '/' }]}
   here="イラスト"
   jsonld={jsonld}
+  tone="night"
 >
   <div class="wrap">
     <header class="page-head">
-      <h1 class="page-title">イラスト</h1>
-      <p class="page-lead">メテムのイラスト{illusts.length}枚。{artists.length}人の方に描いていただきました。押すと大きく見られます。</p>
+      <h1 class="page-title"><span class="nb">メテムの</span><span class="nb">イラスト</span></h1>
+      <p class="page-lead"><span class="big">{illusts.length}枚</span>{artists.length}人の方に描いていただきました。押すと大きく見られます。lorienbacket さんの旅の絵は、描かれた場所の写真と見比べられます。</p>
     </header>
     <details class="artists" open>
       <summary>描いた方で絞り込む <span class="dim">{artists.length}人</span></summary>
@@ -68,14 +70,29 @@ const jsonld = [
     <Grid items={illusts} />
   </div>
   <Viewer items={items} hash />
+  <script>
+    // 描いた方で絞り込む。並びは変えず、ほかの方の絵を隠すだけ（拡大でも隠れた絵は飛ばす）
+    const list = document.querySelector('.artist-list');
+    const tiles = [...document.querySelectorAll<HTMLElement>('.jg > li')];
+    list?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.artist');
+      if (!b) return;
+      const who = b.dataset.artist;
+      for (const x of list.querySelectorAll('.artist')) x.setAttribute('aria-pressed', String(x === b));
+      for (const t of tiles) t.hidden = !!who && t.dataset.artist !== who;
+    });
+    // 狭い画面では、描いた方の一覧はたたんでおく（38 人ぶんの押し場所で絵が下に押し出されるため）
+    if (matchMedia('(max-width: 759px)').matches) document.querySelector('details.artists')?.removeAttribute('open');
+  </script>
 </Base>
 
 <style>
-  .artists { margin: 0 0 24px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .page-lead .big { display: block; margin-bottom: 4px; font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 22px; color: var(--gold); letter-spacing: 0.04em; }
+  .artists { margin: 0 0 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .artists summary { display: flex; align-items: center; gap: 0.8em; min-height: 52px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 700; }
   .artists summary .dim { font-weight: 400; font-size: 14px; }
   .artists summary::-webkit-details-marker { display: none; }
-  .artists summary::after { content: '開く'; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--blue); }
+  .artists summary::after { content: '開く'; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--accent); }
   .artists[open] summary::after { content: '閉じる'; }
   .artist-list { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 16px; }
   .artist {
@@ -84,30 +101,17 @@ const jsonld = [
     gap: 0.4em;
     min-height: 44px;
     padding: 4px 12px;
-    border: 1px solid var(--rule2);
-    background: var(--paper);
+    border: 1px solid var(--line2);
+    background: transparent;
     cursor: pointer;
     font-size: 14px;
+    font-weight: 500;
     line-height: 1.4;
-    color: var(--ink);
+    color: var(--fg);
   }
-  .artist .n { font-size: 12px; color: var(--ink2); }
-  .artist:hover { border-color: var(--blue); color: var(--blue); }
-  .artist[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .artist[aria-pressed='true'] .n { color: #d6d6d6; }
+  .artist .n { font-size: 12px; color: var(--fg2); }
+  .artist:hover { border-color: var(--gold); color: var(--gold); }
+  .artist[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .artist[aria-pressed='true'] .n { color: var(--ink); }
 </style>
 
-<script>
-  // 描いた方で絞り込む。並びは変えず、ほかの方の絵を隠すだけ（拡大でも隠れた絵は飛ばす）
-  const list = document.querySelector('.artist-list');
-  const tiles = [...document.querySelectorAll<HTMLElement>('.jg > li')];
-  list?.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.artist');
-    if (!b) return;
-    const who = b.dataset.artist;
-    for (const x of list.querySelectorAll('.artist')) x.setAttribute('aria-pressed', String(x === b));
-    for (const t of tiles) t.hidden = !!who && t.dataset.artist !== who;
-  });
-  // 狭い画面では、描いた方の一覧はたたんでおく（38 人ぶんの押し場所で絵が下に押し出されるため）
-  if (matchMedia('(max-width: 759px)').matches) document.querySelector('details.artists')?.removeAttribute('open');
-</script>
