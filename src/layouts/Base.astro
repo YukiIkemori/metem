@@ -24,12 +24,12 @@ const {
   title, description, path, current, image, imageAlt, type = 'website', published, modified,
   crumbs, here, jsonld = [], noindex = false, tone = 'paper', flush = false,
 } = Astro.props;
-// 並びはイラストが先（三稿目。このサイトの主役はイラスト）
+// 並びは表紙の節の順（プロフィール→イラスト→旅行記→小説）。オーナー 2026-11-28「フッターのコンテンツ順もおかしい」
 const nav = [
+  { key: 'about', href: '/about/', label: 'プロフィール' },
   { key: 'illust', href: '/illust/', label: 'イラスト' },
   { key: 'travel', href: '/travel/', label: '旅行記' },
   { key: 'novels', href: '/novels/', label: '小説' },
-  { key: 'about', href: '/about/', label: 'プロフィール' },
 ];
 // 英語の名前は「There's something／about Metem」で折る（狭い画面で二行に積むとき、変な所で折れないように）
 const cut = SITE.name.indexOf(' about');
