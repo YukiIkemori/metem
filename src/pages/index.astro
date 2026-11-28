@@ -5,7 +5,7 @@
 // 帯ごとに地の色と組み方を替える。どの帯も、上に小さな日本語の札（イラスト・旅行記…）を置いて、何の区切りかが一目で分かるようにする。
 import Base from '../layouts/Base.astro';
 import {
-  SITE, home, illusts, artists, trips, posts, novels, about, firstYear, lastYear,
+  SITE, home, illusts, artists, trips, posts, novels, firstYear, lastYear,
   wall, duo, showcase, og, srcset, variant, dot,
 } from '../lib/site';
 
@@ -94,41 +94,28 @@ const jsonld = [
     </div>
   </section>
 
-  <!-- 二人 -->
+  <!-- 二人の入口（紹介文は /about/ に置く。オーナー 2026-11-28「トップページにプロフィール書きすぎ。個別ページに飛ばすだけ」） -->
   <section class="duo" aria-labelledby="duo-h">
     <div class="wrap duo-in">
       <figure class="duo-fig">
-        <a href={`/illust/#${duo.id}`}>
+        <a href="/about/" tabindex="-1" aria-hidden="true">
           <img
             src={variant(duo.src, 1200)}
             srcset={srcset(duo)}
             sizes="(min-width: 1240px) 470px, (min-width: 900px) 38vw, 88vw"
             width={duo.width}
             height={duo.height}
-            alt={duo.alt}
+            alt=""
             loading="lazy"
             decoding="async"
           />
         </a>
         <figcaption>絵：{duo.artist}さん</figcaption>
       </figure>
-      <div class="duo-text">
-        <div class="sh duo-sh">
-          <p class="label">プロフィール</p>
-          <h2 id="duo-h" class="sh-title">ユウキとメテム</h2>
-        </div>
-        <div class="cards">
-          {about.people.map((p, i) => (
-            <section class:list={['card', i === 0 ? 'card-a' : 'card-b']} aria-labelledby={`card-${i}`}>
-              <h3 id={`card-${i}`} class="card-name">{p.name}</h3>
-              <p class="card-tag">{p.lines[0]}</p>
-              <ul class="card-lines">
-                {p.lines.slice(1).map((l) => <li>{l}</li>)}
-              </ul>
-            </section>
-          ))}
-        </div>
-        <a class="more duo-more" href="/about/">プロフィールの頁へ</a>
+      <div class="entry-text">
+        <p class="label">プロフィール</p>
+        <h2 id="duo-h" class="sh-title"><a href="/about/">ユウキとメテム</a></h2>
+        <p class="entry-act"><a class="btn btn-red" href="/about/">プロフィールを見る</a></p>
       </div>
     </div>
   </section>
@@ -337,28 +324,9 @@ const jsonld = [
   .duo-fig a { display: block; box-shadow: 18px 18px 0 var(--gold); }
   .duo-fig img { width: 100%; height: auto; background: var(--paper2); }
   .duo-fig figcaption { margin-top: 30px; font-size: 13px; color: var(--ink2); }
-  .duo-text { display: grid; gap: 4px; align-content: center; }
-  .duo-sh { margin-bottom: clamp(20px, 3vw, 32px); }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-  .card { display: grid; gap: 10px; align-content: start; padding: 24px 22px 26px; }
-  .card-a { background: var(--night); color: var(--moon); }
-  .card-b { background: var(--red); color: #ffffff; }
-  .card-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: 0.04em; }
-  .card-tag { justify-self: start; padding: 2px 10px; font-size: 13px; font-weight: 700; line-height: 1.7; background: rgb(255 255 255 / 0.16); }
-  .card-lines { list-style: none; display: grid; gap: 6px; font-size: 15px; line-height: 1.8; }
-  .card-lines li { padding-left: 1em; text-indent: -1em; }
-  .card-lines li::before { content: '・'; }
-  .duo-more { margin-top: 10px; justify-self: start; }
   @media (max-width: 899px) {
     .duo-in { grid-template-columns: minmax(0, 1fr); }
-    .duo-text { display: contents; }
-    .duo-sh { order: 1; margin-bottom: 0; }
-    .duo-fig { order: 2; max-width: 520px; }
-    .cards { order: 3; }
-    .duo-more { order: 4; margin-top: -8px; }
-  }
-  @media (max-width: 599px) {
-    .cards { grid-template-columns: minmax(0, 1fr); }
+    .duo-fig { max-width: 520px; }
   }
 
   /* ---- イラストと旅行記の入口 ---- */
