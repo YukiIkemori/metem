@@ -2,6 +2,8 @@
 // 頁を渡すとその頁だけ開く（`node tools/verify.cjs /about/`）。別の場所を測るときは URL=https://… を前に付ける。
 //   ・全部の頁を 320・390・1440px で開き、横スクロール・画像切れ・h1 が一つか・見出しの段飛ばし・
 //     11.5px 未満の字・44px 未満の押すもの（本文の中のリンクは除く）・コンソールのエラーを数える
+//   ・開いた直後、まだ読み込まれていない写真が先に場所を取っているか（取っていないと、読み込みで頁がずれる。
+//     手元では読み込みが速くて隠れるので、スクロールする前に測る）
 //   ・頁の種類ごとの代表は 768・1024・1920px でも見る
 //   ・頁の中のリンク（/ で始まるもの）・#飛び先・og:image のファイルが dist/ に実在するか
 //   ・title（旅行記は全角30字まで）・description（全角換算で40〜125字）・canonical・構造化データ
@@ -177,8 +179,15 @@ const measure = () => {
       const where = `${w}px ${p}`;
       try {
         const res = await page.goto(BASE + p, { waitUntil: 'networkidle', timeout: 60000 });
+        const before = problems.length;
         if (!res || res.status() !== 200) bad(where, `応答 ${res && res.status()}`);
         await page.evaluate(() => document.fonts.ready);
+        // まだ読み込まれていない写真が、先に場所を取っているか（取っていないと、読み込んだ瞬間に下の文章がずれる）
+        const unsized = await page.evaluate(() => [...document.images]
+          .filter((i) => !(i.complete && i.naturalWidth > 0))
+          .filter((i) => { const r = i.getClientRects(); return r.length && (r[0].width === 0 || r[0].height === 0); })
+          .map((i) => i.getAttribute('src')));
+        if (unsized.length) bad(where, `読み込む前に場所を取っていない画像 ${unsized.length}枚 ${unsized.slice(0, 2).join(' ')}`);
         // 遅延読み込みの写真を全部起こしてから測る
         await page.evaluate(async () => {
           for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 25)); }
@@ -186,7 +195,6 @@ const measure = () => {
         });
         await page.waitForLoadState('networkidle').catch(() => {});
         const r = await page.evaluate(measure);
-        const before = problems.length;
         if (r.overflow > 0) bad(where, `横スクロール ${r.overflow}px`);
         if (r.broken.length) bad(where, `画像切れ ${r.broken.join(' ')}`);
         if (r.h1 !== 1) bad(where, `h1 が ${r.h1} 個`);

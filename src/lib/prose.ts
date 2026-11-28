@@ -14,8 +14,11 @@ export function prose(html: string, images: Img[]) {
     // 旧サイトの alt にはファイル名（A_DSC00031 など）が入っているものがある。読み上げで意味をなさないので空にする
     const altOut = /^[A-Za-z0-9_\-]+$/.test(alt) ? '' : alt;
     const narrow = im.width < 720;
+    // --ar（横÷縦）は、読み込む前から写真の幅を決めるため。幅が決まれば、高さは width/height の比で先に場所を取る。
+    // これが無いと、遅延読み込みの写真は読み込まれるまで高さ0で、読み込まれた瞬間に下の文章が押し下げられる
+    const ar = (im.width / im.height).toFixed(4);
     return `<figure class="fig${narrow ? ' fig-narrow' : ''}"><a href="${im.src}" data-view="${k}">` +
       `<img src="${variant(im.src, 1200)}" srcset="${srcset(im)}" sizes="(min-width: 1000px) 960px, 100vw" ` +
-      `width="${im.width}" height="${im.height}" alt="${altOut}" loading="lazy" decoding="async"></a></figure>`;
+      `width="${im.width}" height="${im.height}" style="--ar:${ar}" alt="${altOut}" loading="lazy" decoding="async"></a></figure>`;
   });
 }

@@ -98,8 +98,18 @@ const jsonld = [
     margin: 2.4em calc((100% - min(960px, 100vw - 2 * var(--gutter))) / 2);
   }
   .prose :global(.fig a) { display: block; cursor: zoom-in; }
-  .prose :global(.fig img) { margin-inline: auto; width: auto; max-height: 86svh; background: var(--well); }
-  .prose :global(.fig-narrow img) { max-width: min(100%, 640px); }
+  /* 幅は読み込む前に決める：段いっぱい、ただし縦長の写真は高さが画面の86%に収まる幅まで（--ar は横÷縦。prose.ts が入れる）。
+     width: auto にすると、遅延読み込みの写真は読み込まれるまで高さ0になり、読み込んだ瞬間に下の文章がずれる */
+  .prose :global(.fig img) {
+    margin-inline: auto;
+    width: min(100%, calc(86vh * var(--ar, 1.5)));
+    width: min(100%, calc(86svh * var(--ar, 1.5)));
+    background: var(--well);
+  }
+  .prose :global(.fig-narrow img) {
+    width: min(100%, 640px, calc(86vh * var(--ar, 1.5)));
+    width: min(100%, 640px, calc(86svh * var(--ar, 1.5)));
+  }
   @media (min-width: 900px) {
     .prose { font-size: 17px; }
   }
