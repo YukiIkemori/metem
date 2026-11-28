@@ -9,7 +9,7 @@
 | `content/posts/<番号>.html` | 旅行記 153 本（2010〜2018）。頭の欄は `title`・`description`・`places`・`date`・`modified`・`trip`（旅の slug）・`no`（旅の中で何本目か）・`path`（URL）。本文は旧サイトの HTML から飾りを外したもの。**文章には触れていない**（旧サイトの本文と文字単位で一致を確認済み） |
 | `content/trips.json` | 旅 11 本（旧サイトのカテゴリ）。slug・名前・記事数・最初と最後の日付・`description`・`places`。新しい旅が上 |
 | `content/gallery/photo.json` / `illust.json` | 写真 52 枚・イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/photo/#dsc01710`）にも使う。`alt` は説明から絵の中身だけを抜いたもの。イラストには `artist`・`artistRole` |
-| `content/pages/home.json` | 表紙のお知らせ（2件）と、表紙の大きなイラスト（Fori さん） |
+| `content/pages/home.json` | 表紙のお知らせ（2件）。表紙に並べる絵は見た目の側が選ぶ（`src/data/curation.json`） |
 | `content/pages/about.json` | About（ユウキ・メテム・連絡先 yuki@tsam.jp） |
 | `content/pages/novels.json` | Kindle の3冊と、ラジオ朗読（mp3 の抜粋つき） |
 | `public/images/<年>/<月>/…` | 画像。長辺 2000px まで、Exif（撮影地など）は落とした |
