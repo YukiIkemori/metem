@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, PAPER } from '../lib/site';
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/travel', label: 'Travel' },
+  { href: '/photo', label: 'Photo' },
+  { href: '/illust', label: 'Illust' },
+  { href: '/novels', label: 'Novels' },
+  { href: '/about', label: 'About' },
+];
+---
+<Base title={`Not Found – ${SITE.name}`} description="この頁は見つかりませんでした。" path="/404" palette={PAPER} noindex>
+  <div class="wrap nf">
+    <p class="stamp dim">404</p>
+    <h1 class="page-title stamp-wide">Not Found</h1>
+    <p class="nf-text">この頁は見つかりませんでした。</p>
+    <ul class="nf-links">
+      {links.map((l) => <li><a class="go stamp" href={l.href}><span>{l.label}</span></a></li>)}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .nf { display: grid; gap: 18px; padding-block: clamp(56px, 10vw, 140px) 0; min-height: 50svh; align-content: start; }
+  .nf-text { font-size: 15px; }
+  .nf-links { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
+</style>

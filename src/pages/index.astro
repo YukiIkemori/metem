@@ -1,0 +1,432 @@
+---
+import Base from '../layouts/Base.astro';
+import Bands from '../components/Bands.astro';
+import {
+  SITE, PAPER, home, places, photos, illusts, artists, trips, posts, novels, firstYear, lastYear,
+  paletteOf, paletteStyle, srcset, variant, tripUrl, dot,
+} from '../lib/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const hero = home.hero;
+const heroPal = paletteOf(hero.src);
+const heroIllust = illusts.find((i) => i.src === hero.src);
+const novelsPal = paletteOf(novels.books[0].cover.src);
+const ratio = (w: number, h: number) => Number((w / h).toFixed(4));
+
+// 写真 → イラストの並び（seq）が使う数字。縦横比と、三つの色
+const seqData = places.map((p) => ({
+  pa: ratio(p.photo.width, p.photo.height),
+  ia: ratio(p.illust.width, p.illust.height),
+  p: p.photo.palette,
+  i: p.illust.palette,
+}));
+const figs = [
+  { dt: 'Journeys', dd: String(trips.length), sub: `${firstYear}—${lastYear}`, href: '/travel' },
+  { dt: 'Travelogues', dd: String(posts.length), sub: '', href: '/travel' },
+  { dt: 'Photographs', dd: String(photos.length), sub: '', href: '/photo' },
+  { dt: 'Illustrations', dd: String(illusts.length), sub: `${artists.length} artists`, href: '/illust' },
+  { dt: 'Novels', dd: String(novels.books.length), sub: 'Kindle', href: '/novels' },
+];
+const sizesStage = '(min-width: 900px) 58vw, 100vw';
+---
+<Base
+  title={`${SITE.name} – ${SITE.tagline}`}
+  description={`ユウキとメテムの旅の記録。${firstYear}〜${lastYear}年の旅行記 ${posts.length} 本（ヨルダン、ウズベキスタン、インド、ネパール、中欧・東欧ほか ${trips.length} の旅）と、写真 ${photos.length} 枚、メテムのイラスト ${illusts.length} 枚。`}
+  path="/"
+  palette={heroPal}
+  image={variant(hero.src, 1200)}
+>
+  <script is:inline slot="head">document.documentElement.classList.add('js');</script>
+
+  <!-- 表紙 -->
+  <section class="wrap cover" data-ground={heroPal.ground} data-shade={heroPal.shade} data-deep={heroPal.deep}>
+    <div class="cover-text">
+      <h1 class="cover-title stamp-wide" aria-label={SITE.name}>
+        <span>There's</span><span>something</span><span>about</span><span>Metem</span>
+      </h1>
+      <p class="stamp dim cover-sub">{SITE.tagline}</p>
+      <ul class="figs">
+        {figs.map((f) => (
+          <li>
+            <a class="fig-row" href={f.href}>
+              <span class="stamp">{f.dt}</span>
+              <span class="fig-n">{f.dd}</span>
+              <span class="stamp dim fig-sub">{f.sub}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <figure class="cover-fig">
+      <a href={heroIllust ? `/illust#${heroIllust.id}` : '/illust'}>
+        <img
+          src={variant(hero.src, 1200)}
+          srcset={srcset(hero)}
+          sizes="(min-width: 900px) 64vw, 100vw"
+          width={hero.width}
+          height={hero.height}
+          alt={`${hero.title}　${hero.caption}（${hero.credit}）`}
+          fetchpriority="high"
+        />
+      </a>
+      <figcaption>
+        <span class="cap-title jp-title">{hero.title}</span>
+        <span class="cap-text">{hero.caption}</span>
+        <span class="stamp dim cap-credit">{hero.credit}</span>
+      </figcaption>
+    </figure>
+    <section class="info" aria-labelledby="info-h">
+      <h2 id="info-h" class="stamp dim">Information</h2>
+      <ul>
+        {home.news.map((n) => (
+          <li><time class="stamp" datetime={n.date}>{dot(n.date)}</time><span>{n.text}</span></li>
+        ))}
+      </ul>
+    </section>
+  </section>
+
+  <!-- 写真に、メテムが入ってくる。lorienbacket さんの 12 枚は、ユウキの写真と同じ場所を描いている -->
+  <section class="seq" data-ground="live" aria-labelledby="seq-h">
+    <div class="wrap seq-head">
+      <h2 id="seq-h" class="seq-title stamp-wide">Metempsychosis</h2>
+      <p class="stamp dim">{places.length} places — photo &amp; illust <span class="nocase">lorienbacket</span></p>
+    </div>
+    <div class="wrap seq-body">
+      <div class="seq-stage" aria-hidden="true">
+        <div class="seq-frame">
+          {places.flatMap((pl) => [pl.photo, pl.illust]).map((im, k) => (
+            <img
+              class="seq-img"
+              data-src={variant(im.src, 1200)}
+              data-srcset={srcset(im)}
+              sizes={sizesStage}
+              width={im.width}
+              height={im.height}
+              alt=""
+              decoding="async"
+              style={k === 0 ? 'opacity:1' : undefined}
+            />
+          ))}
+        </div>
+      </div>
+      <ol class="seq-steps">
+        {places.map((pl, i) => (
+          <li class="seq-step">
+            <div class="seq-text">
+              <p class="stamp seq-no">{pad(i + 1)} <span class="dim">/ {pad(places.length)}</span></p>
+              <p class="seq-cap">{pl.photo.caption}</p>
+              <p class="seq-links">
+                <a class="stamp" href={`/photo#${pl.photo.id}`}>Photo {pad(pl.photo.no)}</a>
+                <a class="stamp" href={`/illust#${pl.illust.id}`}>Illust {pad(pl.illust.no)}</a>
+                {pl.trip && <a class="seq-trip" href={tripUrl(pl.trip.slug)}>{pl.trip.name}</a>}
+              </p>
+              <div class="seq-still">
+                <img src={variant(pl.photo.src, 600)} srcset={srcset(pl.photo)} sizes="(min-width: 900px) 30vw, 50vw" width={pl.photo.width} height={pl.photo.height} alt={pl.photo.caption} loading="lazy" decoding="async" />
+                <img src={variant(pl.illust.src, 600)} srcset={srcset(pl.illust)} sizes="(min-width: 900px) 30vw, 50vw" width={pl.illust.width} height={pl.illust.height} alt={`${pl.illust.artistRole} ${pl.illust.artist} のイラスト`} loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <script type="application/json" class="seq-data" set:html={JSON.stringify(seqData)} />
+  </section>
+
+  <!-- 旅 -->
+  <section class="journeys" id="travel" data-ground={PAPER.ground} data-shade={PAPER.shade} data-deep={PAPER.deep} aria-labelledby="travel-h">
+    <div class="wrap sec-head">
+      <h2 id="travel-h" class="sec-title stamp-wide"><a href="/travel">Travel</a></h2>
+      <p class="stamp dim">{trips.length} journeys — {posts.length} travelogues — {firstYear}—{lastYear}</p>
+    </div>
+    <Bands />
+  </section>
+
+  <!-- ギャラリー -->
+  <section class="wrap galleries" data-ground={PAPER.ground} data-shade={PAPER.shade} data-deep={PAPER.deep}>
+    {[
+      { title: 'Photo', href: '/photo', list: photos.slice(0, 7), note: `${photos.length} photographs` },
+      { title: 'Illust', href: '/illust', list: illusts.slice(0, 7), note: `${illusts.length} illustrations — ${artists.length} artists` },
+    ].map((g) => (
+      <section class="gal" aria-label={g.title}>
+        <div class="sec-head">
+          <h2 class="sec-title stamp-wide"><a href={g.href}>{g.title}</a></h2>
+          <p class="stamp dim">{g.note}</p>
+        </div>
+        <ul class="jg gal-grid">
+          {g.list.map((it) => (
+            <li style={`--ar:${ratio(it.width, it.height)}`}>
+              <a href={`${g.href}#${it.id}`}>
+                <img src={variant(it.src, 600)} srcset={srcset(it)} sizes="(min-width: 900px) 320px, 45vw" width={it.width} height={it.height} alt={g.title === 'Photo' ? it.caption : `${it.artistRole} ${it.artist} のイラスト`} loading="lazy" decoding="async" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="go stamp" href={g.href}><span>All {g.title === 'Photo' ? photos.length : illusts.length}</span></a>
+      </section>
+    ))}
+  </section>
+
+  <!-- 小説 -->
+  <section class="novels-t" data-ground={novelsPal.ground} data-shade={novelsPal.shade} data-deep={novelsPal.deep} style={paletteStyle(novelsPal)}>
+    <div class="wrap novels-in">
+      <div class="novels-text">
+        <p class="stamp dim">Novels — Amazon Kindle</p>
+        <h2 class="jp-title novels-title"><a href="/novels">{novels.series}</a></h2>
+        <p class="novels-lead">{novels.lead.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+        <a class="go stamp" href="/novels"><span>Novels</span></a>
+      </div>
+      <ul class="books">
+        {novels.books.map((b, i) => (
+          <li>
+            <a href={`/novels#book-${i + 1}`}>
+              <img src={variant(b.cover.src, 600)} srcset={srcset(b.cover)} sizes="(min-width: 900px) 220px, 30vw" width={b.cover.width} height={b.cover.height} alt={`${novels.series} ${b.title}の表紙`} loading="lazy" decoding="async" />
+              <span class="stamp">{pad(i + 1)}</span> <span class="book-t">{b.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- 表紙 ---- */
+  .cover {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 28px 32px;
+    padding-block: clamp(28px, 4vw, 56px) clamp(56px, 8vw, 112px);
+  }
+  .cover-text { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 26px; }
+  .cover-title { font-size: clamp(20px, 2.15vw, 31px); letter-spacing: 0.34em; line-height: 1.55; }
+  .cover-title span { display: block; }
+  .cover-sub { margin-top: -10px; }
+  .figs { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .fig-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.4em minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    min-height: 44px;
+    padding-block: 9px 6px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .fig-row .stamp:first-child { white-space: nowrap; }
+  .fig-n { font-family: var(--f-mono); font-size: 20px; font-weight: 300; letter-spacing: 0.04em; text-align: right; font-variant-numeric: tabular-nums; }
+  .fig-sub { text-align: right; }
+  .fig-row:hover .fig-n { color: var(--deep); }
+  .cover-fig { grid-column: 5 / -1; grid-row: 1 / span 2; margin: 0; }
+  .cover-fig a { display: block; cursor: zoom-in; }
+  .cover-fig img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .cover-fig figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-top: 12px; }
+  .cap-title { font-size: 16px; }
+  .cap-text { font-size: 14px; color: var(--ink2); }
+  .cap-credit { margin-left: auto; text-transform: none; }
+  .info { grid-column: 1 / span 4; align-self: end; }
+  .info h2 { margin-bottom: 8px; }
+  .info ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .info li { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); gap: 12px; padding-block: 10px; border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.7; }
+  .info time { color: var(--ink2); padding-top: 1px; }
+  @media (max-width: 899px) {
+    .cover { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .cover-text, .cover-fig, .info { grid-column: 1; grid-row: auto; }
+    .cover-fig { order: -1; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); }
+    .cover-fig figcaption { padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)); }
+    .cover-title { font-size: clamp(19px, 5.6vw, 26px); }
+    .cover-title span { display: inline; }
+    .cover-title span + span::before { content: ' '; }
+  }
+
+  /* ---- 写真 → イラスト ---- */
+  .seq-head { display: grid; gap: 10px; padding-block: clamp(48px, 7vw, 104px) clamp(20px, 3vw, 40px); border-top: 1px solid var(--rule); }
+  .seq-title { font-size: clamp(17px, 3.3vw, 44px); letter-spacing: 0.52em; }
+  .nocase { text-transform: none; }
+  .seq-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(24px, 4vw, 64px); }
+  .seq-stage {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--head) + env(safe-area-inset-top, 0px) + 24px);
+    height: calc(100svh - var(--head) - env(safe-area-inset-top, 0px) - 48px);
+    display: grid;
+    place-items: center;
+  }
+  .seq-frame { position: relative; width: 100%; aspect-ratio: var(--a, 1.333); max-height: 100%; overflow: hidden; background: var(--shade); }
+  .seq-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .seq-steps { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; }
+  .seq-step { min-height: 74svh; }
+  .seq-step:last-child { min-height: 64svh; }
+  .seq-text {
+    position: sticky;
+    top: calc(var(--head) + env(safe-area-inset-top, 0px) + 26svh);
+    display: grid;
+    gap: 16px;
+    padding-block: 8px 40px;
+    opacity: var(--on, 1);
+  }
+  .seq-no { color: var(--deep); }
+  .seq-cap { font-size: clamp(17px, 1.55vw, 21px); line-height: 1.95; font-feature-settings: 'palt'; letter-spacing: 0.04em; max-width: 24em; }
+  .seq-links { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+  .seq-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--rule-strong); }
+  .seq-links a:hover { text-decoration-color: var(--deep); color: var(--deep); }
+  .seq-trip { font-size: 14px; }
+  .seq-trip::before { content: '→ '; font-family: var(--f-mono); }
+  .seq-still { display: none; }
+  /* JS が無いときは、写真とイラストを並べて置く */
+  :global(html:not(.js)) .seq-stage { display: none; }
+  :global(html:not(.js)) .seq-body { grid-template-columns: minmax(0, 1fr); }
+  :global(html:not(.js)) .seq-step { min-height: 0; padding-block: 24px; border-top: 1px solid var(--rule); }
+  :global(html:not(.js)) .seq-text { position: static; }
+  :global(html:not(.js)) .seq-still { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 899px) {
+    .seq-body { display: block; }
+    .seq-stage {
+      z-index: 2;
+      height: 46svh;
+      background: var(--ground);
+      margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px)));
+      padding: 12px max(var(--gutter), env(safe-area-inset-left, 0px)) 12px;
+      box-sizing: border-box;
+      top: calc(var(--head) + env(safe-area-inset-top, 0px));
+      border-bottom: 1px solid var(--rule);
+    }
+    .seq-step { min-height: 82svh; }
+    .seq-text { top: calc(var(--head) + env(safe-area-inset-top, 0px) + 46svh + 12px); gap: 10px; padding-bottom: 24px; }
+    .seq-cap { font-size: 16px; line-height: 1.9; }
+  }
+
+  /* ---- 見出し（旅・ギャラリー） ---- */
+  .sec-head { display: grid; gap: 8px; padding-block: clamp(56px, 8vw, 120px) 28px; }
+  .sec-title { font-size: clamp(24px, 4vw, 52px); letter-spacing: 0.42em; }
+  .sec-title a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .sec-title a:hover { color: var(--deep); }
+  .journeys .sec-head { border-top: 1px solid var(--rule); }
+
+  /* ---- ギャラリーの入口 ---- */
+  .galleries { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 4vw, 64px); }
+  .gal { display: grid; align-content: start; }
+  .gal-grid { --rh: 140px; margin-bottom: 8px; }
+  .gal-grid a { cursor: pointer; }
+  @media (max-width: 899px) {
+    .galleries { grid-template-columns: minmax(0, 1fr); }
+    .gal-grid { --rh: 96px; }
+  }
+
+  /* ---- 小説 ---- */
+  .novels-t { margin-top: clamp(72px, 10vw, 140px); background: var(--ground); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .novels-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(24px, 4vw, 64px); align-items: end; padding-block: clamp(48px, 7vw, 96px); }
+  .novels-text { display: grid; gap: 18px; align-content: start; }
+  .novels-title { font-size: clamp(26px, 3.4vw, 44px); }
+  .novels-title a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .novels-lead { font-size: 15px; line-height: 2; }
+  .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
+  .books a { display: grid; gap: 4px 8px; grid-template-columns: auto 1fr; text-decoration: none; }
+  .books img { grid-column: 1 / -1; width: 100%; aspect-ratio: 5 / 8; object-fit: cover; margin-bottom: 8px; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .books a:hover img { transform: translateY(-6px); }
+  .books .stamp { color: var(--deep); padding-top: 3px; }
+  .book-t { font-size: 14px; }
+  @media (max-width: 899px) {
+    .novels-in { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  // 写真 → イラストの並び。画面の高さの一点（読みの線）を各場所の段がどれだけ通り過ぎたかで、
+  // 二枚の重ね具合・枠の縦横比・地の色を決める。時間では動かさない（スクロールの位置だけで決まる）
+  type Pal = { ground: string; shade: string; deep: string };
+  const seq = document.querySelector<HTMLElement>('.seq');
+  if (seq) {
+    const data: { pa: number; ia: number; p: Pal; i: Pal }[] = JSON.parse(seq.querySelector('.seq-data')!.textContent!);
+    const imgs = [...seq.querySelectorAll<HTMLImageElement>('.seq-img')];
+    const steps = [...seq.querySelectorAll<HTMLElement>('.seq-step')];
+    const stage = seq.querySelector<HTMLElement>('.seq-stage')!;
+    const frame = seq.querySelector<HTMLElement>('.seq-frame')!;
+    const root = document.documentElement;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const narrow = matchMedia('(max-width: 899px)');
+    const keys = data.flatMap((d) => [{ a: d.pa, c: d.p }, { a: d.ia, c: d.i }]);
+    const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+    const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const mix = (a: string, b: string, t: number) => {
+      if (t <= 0) return a;
+      if (t >= 1) return b;
+      const x = hex(a), y = hex(b);
+      return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(' ')})`;
+    };
+    const load = (k: number) => {
+      const im = imgs[k];
+      if (im && !im.getAttribute('src')) { im.srcset = im.dataset.srcset!; im.src = im.dataset.src!; }
+    };
+
+    // 場所 i の段で: 〜.30 写真のまま / .30〜.66 写真にイラストが重なっていく / 〜.94 イラスト / 次の写真へ
+    function blend(P: number): [number, number, number] {
+      if (P < 0) return [0, 0, 0];
+      const n = data.length;
+      const i = Math.min(Math.floor(P), n - 1);
+      const t = P - i;
+      if (i > 0 && t < 0.04) return [2 * i - 1, 2 * i, smooth((t + 0.06) / 0.1)];
+      if (t < 0.3) return [2 * i, 2 * i, 0];
+      if (t < 0.66) return [2 * i, 2 * i + 1, smooth((t - 0.3) / 0.36)];
+      if (t < 0.94 || i === n - 1) return [2 * i + 1, 2 * i + 1, 0];
+      return [2 * i + 1, 2 * i + 2, smooth((t - 0.94) / 0.1)];
+    }
+
+    let last = '';
+    function update() {
+      ticking = false;
+      const line = innerHeight * (narrow.matches ? 0.7 : 0.5);
+      let P = -1;
+      for (let i = 0; i < steps.length; i++) {
+        const r = steps[i].getBoundingClientRect();
+        if (r.top <= line) P = i + Math.min(1, (line - r.top) / r.height);
+      }
+      // 読んでいる場所の文字だけを濃く。前後の場所の文字は薄くしておく（これもスクロールの位置だけで決まる）
+      steps.forEach((st, j) => {
+        const on = Math.min(1, Math.max(0, Math.min((P - j + 0.1) / 0.16, (j + 1.04 - P) / 0.12)));
+        st.style.setProperty('--on', (0.22 + 0.78 * on).toFixed(3));
+      });
+      const [k1, k2, s] = blend(P);
+      for (let k = Math.max(0, k1 - 1); k <= Math.min(imgs.length - 1, k2 + 3); k++) load(k);
+      const sig = `${k1}|${k2}|${s.toFixed(3)}`;
+      if (sig !== last) {
+        last = sig;
+        imgs.forEach((im, k) => {
+          // 下の一枚は不透明のまま、上の一枚だけを重ねていく（二枚とも半分にすると地が透けて白っぽくなる）
+          im.style.opacity = k === k1 ? '1' : k === k2 ? String(s) : '0';
+        });
+        if (!reduce) {
+          const a = keys[k1].a + (keys[k2].a - keys[k1].a) * s;
+          const W = stage.clientWidth - (narrow.matches ? 2 * parseFloat(getComputedStyle(stage).paddingLeft) : 0);
+          const H = stage.clientHeight - (narrow.matches ? 24 : 0);
+          let w = W, h = W / a;
+          if (h > H) { h = H; w = H * a; }
+          frame.style.width = `${w}px`;
+          frame.style.height = `${h}px`;
+          frame.style.aspectRatio = 'auto';
+        }
+      }
+      // 地の色。この区切りが画面の主役のあいだだけ塗る（ほかの区切りに移ったら Base の側が塗り直す）
+      const r = seq!.getBoundingClientRect();
+      const lineG = innerHeight * 0.4;
+      if (r.top <= lineG && r.bottom > lineG) {
+        const c1 = keys[k1].c, c2 = keys[k2].c;
+        root.classList.add('scrub');
+        root.style.setProperty('--ground', mix(c1.ground, c2.ground, s));
+        root.style.setProperty('--shade', mix(c1.shade, c2.shade, s));
+        root.style.setProperty('--deep', mix(c1.deep, c2.deep, s));
+      }
+    }
+    let ticking = false;
+    const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', () => { last = ''; ask(); });
+    // 区切りに近づいたら最初の二組を読んでおく
+    new IntersectionObserver((es, ob) => {
+      if (es.some((e) => e.isIntersecting)) { for (let k = 0; k < 4; k++) load(k); ob.disconnect(); }
+    }, { rootMargin: '600px 0px' }).observe(seq);
+    update();
+  }
+</script>

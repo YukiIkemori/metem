@@ -1,0 +1,268 @@
+---
+// 拡大して見る。写真・イラスト・記事の写真で共通。
+// 押した絵から開き、左右の矢印・キーボードの ← →・指で横に払う、で前後へ送る。下に払うか Esc で閉じる。
+// 地の色は、いま見ている一枚の色に移っていく（tools/colors.py が一枚ずつ測った色）。
+// hash を使う頁（ギャラリー）は、開いている一枚の #id を URL に出す（/photo#dsc01710）。その URL で着くと、その一枚を開いた状態になる。
+import { srcset, variant, type Img, type Palette } from '../lib/site';
+
+export type ViewItem = Img & {
+  id: string;
+  palette: Palette;
+  kicker?: string; // 札（Photo 01 など）
+  text?: string; // 説明（旧サイトの説明そのまま）
+  pair?: Img & { palette: Palette; kicker: string; text: string; label: string; back: string };
+};
+interface Props {
+  items: ViewItem[];
+  hash?: boolean;
+}
+const { items, hash = false } = Astro.props;
+const data = items.map((it) => ({
+  id: it.id,
+  src: variant(it.src, 1200),
+  set: srcset(it),
+  full: it.src,
+  w: it.width,
+  h: it.height,
+  g: it.palette.ground,
+  d: it.palette.deep,
+  text: it.text ?? '',
+  kicker: it.kicker ?? '',
+  pair: it.pair
+    ? {
+        src: variant(it.pair.src, 1200),
+        set: srcset(it.pair),
+        full: it.pair.src,
+        w: it.pair.width,
+        h: it.pair.height,
+        g: it.pair.palette.ground,
+        d: it.pair.palette.deep,
+        kicker: it.pair.kicker,
+        text: it.pair.text,
+        label: it.pair.label,
+        back: it.pair.back,
+      }
+    : null,
+}));
+---
+<dialog class="viewer" aria-label="拡大して見る" tabindex="-1" data-hash={hash ? '1' : undefined}>
+  <div class="v-wrap">
+    <div class="v-top">
+      <p class="stamp v-count" aria-live="polite"><span class="v-i">1</span> / <span class="v-n">{items.length}</span></p>
+      <button class="v-btn v-close" type="button">Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="v-stage">
+      <img class="v-a" alt="" decoding="async" />
+      <img class="v-b off" alt="" decoding="async" />
+      <button class="v-side prev" type="button" aria-label="前の一枚"><span aria-hidden="true">←</span></button>
+      <button class="v-side next" type="button" aria-label="次の一枚"><span aria-hidden="true">→</span></button>
+    </div>
+    <div class="v-cap">
+      <div>
+        <p class="stamp v-credit"></p>
+        <p class="v-text"></p>
+      </div>
+      <div class="v-acts">
+        <button class="v-btn v-pair" type="button" hidden></button>
+        <a class="v-btn v-full" href="#" target="_blank" rel="noopener">原寸</a>
+      </div>
+    </div>
+    <div class="v-nav-low">
+      <button class="v-btn v-prev" type="button">← Prev</button>
+      <button class="v-btn v-next" type="button">Next →</button>
+    </div>
+  </div>
+  <script type="application/json" class="v-data" set:html={JSON.stringify(data)} />
+</dialog>
+
+<script>
+  type Shot = { src: string; set: string; full: string; w: number; h: number; g: string; d: string };
+  type Item = Shot & { id: string; text: string; kicker: string; pair: (Shot & { kicker: string; text: string; label: string; back: string }) | null };
+
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.viewer');
+  if (dlg) {
+    const items: Item[] = JSON.parse(dlg.querySelector('.v-data')!.textContent!);
+    const useHash = dlg.dataset.hash === '1';
+    const $ = <T extends Element>(s: string) => dlg.querySelector(s) as T;
+    const stage = $<HTMLElement>('.v-stage');
+    let front = $<HTMLImageElement>('.v-a');
+    let back = $<HTMLImageElement>('.v-b');
+    const count = $<HTMLElement>('.v-i');
+    const total = $<HTMLElement>('.v-n');
+    const credit = $<HTMLElement>('.v-credit');
+    const text = $<HTMLElement>('.v-text');
+    const pairBtn = $<HTMLButtonElement>('.v-pair');
+    const full = $<HTMLAnchorElement>('.v-full');
+    const sidePrev = $<HTMLButtonElement>('.v-side.prev');
+    const sideNext = $<HTMLButtonElement>('.v-side.next');
+    const lowPrev = $<HTMLButtonElement>('.v-prev');
+    const lowNext = $<HTMLButtonElement>('.v-next');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let showingPair = false;
+    let opener: HTMLElement | null = null;
+
+    const sizes = '(min-width: 760px) 86vw, 100vw';
+    const preload = (s: Shot) => { const im = new Image(); im.sizes = sizes; im.srcset = s.set; im.src = s.src; };
+
+    function paint(s: Shot) {
+      dlg!.style.setProperty('--vg', s.g);
+      dlg!.style.setProperty('--vd', s.d);
+    }
+
+    // 二枚の img を入れ替えて、重ねながら見せる（dir: -1 前へ / 1 次へ / 0 その場で）
+    // 速く送ったとき、前の読み込みの終わりが後から来ても取り違えないよう、番号で確かめる
+    let token = 0;
+    function swap(s: Shot, alt: string, dir: number) {
+      const my = ++token;
+      const next = back, cur = front;
+      next.onload = next.onerror = null;
+      next.classList.add('off');
+      next.style.transform = reduce ? '' : `translateX(${dir * 36}px)`;
+      next.alt = alt;
+      next.sizes = sizes;
+      next.srcset = s.set;
+      next.src = s.src;
+      const show = () => {
+        if (my !== token) return;
+        requestAnimationFrame(() => {
+          next.classList.remove('off');
+          next.style.transform = '';
+          cur.classList.add('off');
+          cur.style.transform = reduce ? '' : `translateX(${-dir * 36}px)`;
+        });
+      };
+      if (next.complete && next.naturalWidth) show();
+      else { next.onload = show; next.onerror = show; }
+      front = next; back = cur;
+    }
+
+    // 絞り込み（イラストの絵描きさん）で隠れている一枚は飛ばす
+    const order = () => items.map((_, k) => k).filter((k) => !document.getElementById(items[k].id)?.hidden);
+    function render(dir: number) {
+      const it = items[index];
+      const p = showingPair && it.pair ? it.pair : null;
+      const s: Shot = p ?? it;
+      swap(s, (p ? p.text : it.text) || '', dir);
+      paint(s);
+      const ord = order();
+      const at = ord.indexOf(index);
+      count.textContent = String(at + 1);
+      total.textContent = String(ord.length);
+      credit.textContent = p ? p.kicker : it.kicker;
+      text.textContent = p ? p.text : it.text;
+      text.hidden = !text.textContent;
+      credit.hidden = !credit.textContent;
+      full.href = s.full;
+      if (it.pair) {
+        pairBtn.hidden = false;
+        pairBtn.textContent = showingPair ? it.pair.back : it.pair.label;
+        pairBtn.setAttribute('aria-pressed', String(showingPair));
+      } else pairBtn.hidden = true;
+      const first = at <= 0, last = at === ord.length - 1;
+      sidePrev.disabled = lowPrev.disabled = first;
+      sideNext.disabled = lowNext.disabled = last;
+      for (const k of [ord[at - 1], ord[at + 1]]) if (k !== undefined) preload(items[k]);
+      if (useHash) setHash('#' + it.id);
+    }
+    function setHash(h: string) {
+      try { history.replaceState(null, '', h || location.pathname + location.search); } catch { /* 置き場所によっては使えない */ }
+    }
+
+    function go(d: number) {
+      const ord = order();
+      const k = ord[ord.indexOf(index) + d];
+      if (k === undefined) { bounce(d); return; }
+      index = k;
+      showingPair = false;
+      render(d);
+    }
+    function bounce(d: number) {
+      if (reduce) return;
+      front.style.transform = `translateX(${-d * 14}px)`;
+      setTimeout(() => (front.style.transform = ''), 160);
+    }
+
+    function open(i: number, from?: HTMLElement | null) {
+      index = i;
+      showingPair = false;
+      opener = from ?? null;
+      front.classList.add('off');
+      back.classList.add('off');
+      document.documentElement.classList.add('locked');
+      if (!dlg!.open) dlg!.showModal();
+      dlg!.focus({ preventScroll: true });
+      render(0);
+    }
+    function close() {
+      if (dlg!.open) dlg!.close();
+    }
+    dlg.addEventListener('close', () => {
+      document.documentElement.classList.remove('locked');
+      if (useHash) setHash('');
+      const id = items[index]?.id;
+      const tile = (id && document.getElementById(id)?.querySelector<HTMLElement>('a')) || opener;
+      if (tile) { tile.focus({ preventScroll: true }); tile.scrollIntoView({ block: 'nearest' }); }
+    });
+
+    // 開く: data-view="番号" を持つリンク
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      open(Number(a.dataset.view), a);
+    });
+    $('.v-close').addEventListener('click', close);
+    sidePrev.addEventListener('click', () => go(-1));
+    sideNext.addEventListener('click', () => go(1));
+    lowPrev.addEventListener('click', () => go(-1));
+    lowNext.addEventListener('click', () => go(1));
+    pairBtn.addEventListener('click', () => { showingPair = !showingPair; render(0); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    });
+    // 地の外（暗くした背景）を押したら閉じる…は付けない。全面が地なので、押し間違いで閉じないように
+
+    // 指で払う
+    let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, dragging = false, axis: '' | 'x' | 'y' = '';
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || (e.target as HTMLElement).closest('button')) return;
+      dragging = true; axis = ''; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!axis && Math.hypot(dx, dy) > 8) axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (!axis) return;
+      stage.classList.add('dragging');
+      front.style.transform = axis === 'x' ? `translateX(${dx}px)` : `translateY(${Math.max(0, dy)}px)`;
+      if (axis === 'y') front.style.opacity = String(Math.max(0.3, 1 - Math.max(0, dy) / 400));
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove('dragging');
+      const v = Math.abs(axis === 'x' ? dx : dy) / Math.max(1, performance.now() - t0);
+      front.style.opacity = '';
+      if (axis === 'x' && (Math.abs(dx) > 70 || v > 0.5)) { front.style.transform = ''; go(dx < 0 ? 1 : -1); }
+      else if (axis === 'y' && (dy > 110 || (dy > 30 && v > 0.6))) { front.style.transform = ''; close(); }
+      else front.style.transform = '';
+      axis = '';
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+
+    // #id で着いたら、その一枚を開く
+    if (useHash && location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const k = items.findIndex((it) => it.id === id);
+      if (k >= 0) open(k, document.getElementById(id)?.querySelector('a'));
+    }
+    addEventListener('hashchange', () => {
+      if (!useHash) return;
+      const k = items.findIndex((it) => it.id === decodeURIComponent(location.hash.slice(1)));
+      if (k >= 0 && (!dlg.open || k !== index)) open(k);
+    });
+  }
+</script>

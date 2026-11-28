@@ -1,0 +1,70 @@
+---
+// 旅の帯。一本ずつ、その旅の表紙の写真から取った地の色で塗る。新しい旅が上。
+import { trips, tripUrl, dot, md, srcset, variant, paletteStyle } from '../lib/site';
+interface Props {
+  heading?: 'h2' | 'h3';
+}
+const { heading = 'h3' } = Astro.props;
+const H = heading;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<ol class="bands">
+  {trips.map((t) => (
+    <li class="band" style={paletteStyle(t.palette)}>
+      <a href={tripUrl(t.slug)} class="wrap band-in">
+        <span class="band-no stamp">{pad(t.no)}</span>
+        <span class="band-when stamp">{dot(t.from)} — {md(t.to)}</span>
+        <H class="band-name jp-title">{t.name}</H>
+        <span class="band-count stamp">{t.count} posts</span>
+        <img
+          class="band-img"
+          src={variant(t.cover.src, 600)}
+          srcset={srcset(t.cover)}
+          sizes="(min-width: 760px) 200px, 112px"
+          width={t.cover.width}
+          height={t.cover.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .bands { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .band { background: var(--ground); border-bottom: 1px solid var(--rule); transition: background-color 0.35s ease; }
+  .band:hover { background: var(--shade); }
+  .band-in {
+    display: grid;
+    grid-template-columns: 3.2em 15em minmax(0, 1fr) 7em 200px;
+    align-items: center;
+    gap: 0 28px;
+    min-height: 124px;
+    padding-block: 14px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .band-no { color: var(--deep); }
+  .band-when { color: var(--ink2); }
+  .band-name { font-size: clamp(19px, 2.1vw, 28px); }
+  .band-count { color: var(--ink2); text-align: right; }
+  .band-img { width: 200px; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (max-width: 1079px) {
+    .band-in { grid-template-columns: 2.6em minmax(0, 1fr) 6.5em 160px; gap: 0 20px; }
+    .band-when { grid-column: 2; grid-row: 2; }
+    .band-name { grid-column: 2; grid-row: 1; }
+    .band-no { grid-row: 1 / span 2; align-self: start; padding-top: 0.5em; }
+    .band-count { grid-column: 3; grid-row: 1 / span 2; }
+    .band-img { grid-column: 4; grid-row: 1 / span 2; width: 160px; }
+  }
+  @media (max-width: 759px) {
+    .band-in { grid-template-columns: minmax(0, 1fr) 112px; gap: 2px 16px; min-height: 0; padding-block: 16px; }
+    .band-no { display: none; }
+    .band-name { grid-column: 1; grid-row: 1; font-size: 18px; }
+    .band-when { grid-column: 1; grid-row: 2; }
+    .band-count { grid-column: 1; grid-row: 3; text-align: left; }
+    .band-img { grid-column: 2; grid-row: 1 / span 3; width: 112px; }
+  }
+</style>

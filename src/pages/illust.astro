@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Viewer, { type ViewItem } from '../components/Viewer.astro';
+import { illusts, photoById, artists, PAPER, SITE, variant } from '../lib/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const items: ViewItem[] = illusts.map((p) => {
+  const ph = p.pair ? photoById.get(p.pair) : undefined;
+  return {
+    ...p,
+    kicker: `Illust ${pad(p.no)}`,
+    text: p.caption,
+    pair: ph
+      ? { ...ph, kicker: `Photo ${pad(ph.no)}`, text: ph.caption, label: 'この場所の写真', back: 'イラストに戻る' }
+      : undefined,
+  };
+});
+---
+<Base
+  title={`Illust Gallery – ${SITE.name}`}
+  description={`メテムのイラスト ${illusts.length} 枚。漫画家の九井諒子さん、台湾の Fori さん、lorienbacket さんほか ${artists.length} 人の描き手による。`}
+  path="/illust"
+  palette={PAPER}
+  current="illust"
+  image={variant(illusts[5].src, 1200)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="stamp dim">Illust — {illusts.length} illustrations, {artists.length} artists</p>
+      <h1 class="page-title stamp-wide">Illust Gallery</h1>
+    </header>
+    <details class="artists" open>
+      <summary class="stamp">Artists <span class="dim">{artists.length}</span></summary>
+      <div class="artist-list" role="group" aria-label="描いた人で絞り込む">
+        <button type="button" class="artist" data-artist="" aria-pressed="true">All <span class="n">{illusts.length}</span></button>
+        {artists.map((a) => (
+          <button type="button" class="artist" data-artist={a.name} aria-pressed="false" title={a.role}>{a.name} <span class="n">{a.count}</span></button>
+        ))}
+      </div>
+    </details>
+    <Grid items={illusts} kind="illust" />
+  </div>
+  <Viewer items={items} hash />
+</Base>
+
+<style>
+  .artists { margin: 0 0 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .artists summary { display: flex; align-items: center; gap: 0.8em; min-height: 48px; cursor: pointer; list-style: none; }
+  .artists summary::-webkit-details-marker { display: none; }
+  .artists summary::after { content: '+'; margin-left: auto; font-size: 16px; }
+  .artists[open] summary::after { content: '−'; }
+  .artist-list { display: flex; flex-wrap: wrap; gap: 0 2px; padding-bottom: 14px; }
+  .artist {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    min-height: 44px;
+    padding: 11px 10px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink2);
+  }
+  .artist .n { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; }
+  .artist:hover { color: var(--ink); }
+  .artist[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--deep); }
+  .artist[data-artist=''] { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; }
+</style>
+
+<script>
+  // 描いた人で絞り込む。並びは変えず、ほかの人の絵を隠すだけ（拡大でも隠れた絵は飛ばす）
+  const list = document.querySelector('.artist-list');
+  const tiles = [...document.querySelectorAll<HTMLElement>('.jg > li')];
+  list?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.artist');
+    if (!b) return;
+    const who = b.dataset.artist;
+    for (const x of list.querySelectorAll('.artist')) x.setAttribute('aria-pressed', String(x === b));
+    for (const t of tiles) t.hidden = !!who && t.dataset.artist !== who;
+  });
+  // 狭い画面では、絵描きさんの一覧はたたんでおく（38 人ぶんの押し場所で絵が下に押し出されるため）
+  if (matchMedia('(max-width: 759px)').matches) document.querySelector('details.artists')?.removeAttribute('open');
+</script>

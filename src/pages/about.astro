@@ -1,0 +1,83 @@
+---
+// About。文言は旧サイトの /about-us のまま（content/pages/about.json）。
+// 頭の絵は九井諒子さんの一枚（イラストのギャラリーの 3 番）。絵の中に、このサイトの名前が書いてある。
+import Base from '../layouts/Base.astro';
+import { SITE, about, illustById, srcset, variant } from '../lib/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const plate = illustById.get('metem_04')!;
+const pal = plate.palette;
+const names = ['Yuki', 'Metem']; // 札に使うラテン文字の名前（Kindle の表紙の「ユウキ Yuki」と、サイトの名前の Metem）
+---
+<Base
+  title={`About Us – ${SITE.name}`}
+  description={`${SITE.name} の二人、${about.people.map((p) => `${p.name}（${p.lines[0]}）`).join('と')}について。`}
+  path="/about"
+  palette={pal}
+  current="about"
+  image={variant(plate.src, 1200)}
+>
+  <header class="wrap page-head">
+    <p class="stamp dim">About — {names.join(' & ')}</p>
+    <h1 class="page-title stamp-wide">About Us</h1>
+  </header>
+
+  <div class="wrap about">
+    <figure class="plate">
+      <a href={`/illust#${plate.id}`}>
+        <img
+          src={variant(plate.src, 1200)}
+          srcset={srcset(plate)}
+          sizes="(min-width: 900px) 760px, 100vw"
+          width={plate.width}
+          height={plate.height}
+          alt={plate.caption}
+          fetchpriority="high"
+        />
+      </a>
+      <figcaption class="stamp dim">Illust {pad(plate.no)} — <span class="nocase">{plate.artist}</span></figcaption>
+    </figure>
+
+    <div class="people">
+      {about.people.map((p, i) => (
+        <section class="person" aria-labelledby={`p-${i}`}>
+          <p class="stamp person-no">{pad(i + 1)} — {names[i]}</p>
+          <h2 id={`p-${i}`} class="jp-title person-name">{p.name}</h2>
+          <ul class="person-lines">
+            {p.lines.map((l) => <li>{l}</li>)}
+          </ul>
+        </section>
+      ))}
+      <section class="person contact" aria-labelledby="p-c">
+        <p class="stamp person-no">{pad(about.people.length + 1)} — Contact</p>
+        <h2 id="p-c" class="jp-title person-name">連絡先</h2>
+        <p class="mail"><span class="stamp dim">Mail</span> <a href={`mailto:${about.mail}`}>{about.mail}</a></p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(28px, 5vw, 80px); align-items: start; }
+  .plate { margin: 0; position: sticky; top: calc(var(--head) + env(safe-area-inset-top, 0px) + 24px); }
+  .plate a { display: block; cursor: zoom-in; }
+  .plate img { width: 100%; max-width: 760px; background: var(--shade); }
+  .plate figcaption { padding-top: 10px; }
+  .nocase { text-transform: none; letter-spacing: 0.04em; }
+  .people { display: grid; gap: clamp(40px, 5vw, 64px); }
+  .person { display: grid; gap: 10px; }
+  .person-no { color: var(--deep); }
+  .person-name { font-size: clamp(24px, 2.6vw, 34px); }
+  .person-lines { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .person-lines li { padding-block: 10px; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.85; }
+  .person-lines li:first-child { color: var(--ink2); }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 6px; }
+  .mail a { display: inline-flex; align-items: center; min-height: 48px; font-family: var(--f-mono); font-size: 17px; letter-spacing: 0.06em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--rule-strong); }
+  .mail a:hover { color: var(--deep); text-decoration-color: var(--deep); }
+  @media (max-width: 899px) {
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .plate { position: static; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); }
+    .plate img { max-width: none; }
+    .plate figcaption { padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)); }
+  }
+</style>

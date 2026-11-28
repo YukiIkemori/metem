@@ -1,0 +1,29 @@
+---
+// 切らない並び。押すと拡大（Viewer）が開く。各枚の li に旧サイトの id を付ける（/photo#dsc01710 の飛び先）。
+import { srcset, variant, type GalleryItem } from '../lib/site';
+interface Props {
+  items: GalleryItem[];
+  kind: 'photo' | 'illust';
+}
+const { items, kind } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<ul class="jg" data-kind={kind}>
+  {items.map((it, i) => (
+    <li id={it.id} style={`--ar:${(it.width / it.height).toFixed(4)}`} data-artist={it.artist}>
+      <a href={`#${it.id}`} data-view={i}>
+        <img
+          src={variant(it.src, 600)}
+          srcset={srcset(it)}
+          sizes="(min-width: 900px) 440px, (min-width: 480px) 300px, 200px"
+          width={it.width}
+          height={it.height}
+          alt={kind === 'photo' ? it.caption : `メテム（${it.artistRole ?? ''} ${it.artist ?? ''}）`}
+          loading={i < 8 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <span class="tag stamp">{kind === 'photo' ? 'Photo' : 'Illust'} {pad(it.no)}{it.artist ? <span class="tag-name"> — {it.artist}</span> : null}</span>
+      </a>
+    </li>
+  ))}
+</ul>

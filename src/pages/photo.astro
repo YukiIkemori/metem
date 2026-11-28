@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Viewer, { type ViewItem } from '../components/Viewer.astro';
+import { photos, illustById, PAPER, SITE, variant } from '../lib/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const items: ViewItem[] = photos.map((p) => {
+  const il = p.pair ? illustById.get(p.pair) : undefined;
+  return {
+    ...p,
+    kicker: `Photo ${pad(p.no)}`,
+    text: p.caption,
+    pair: il
+      ? { ...il, kicker: `Illust ${pad(il.no)}`, text: il.caption, label: 'この場所のイラスト', back: '写真に戻る' }
+      : undefined,
+  };
+});
+---
+<Base
+  title={`Photo Gallery – ${SITE.name}`}
+  description="旅先の写真 52 枚。メキシコのテオティワカン、ヨルダンのペトラ遺跡、ウズベキスタンのサマルカンド、インドのガンジス河ほか。"
+  path="/photo"
+  palette={PAPER}
+  current="photo"
+  image={variant(photos[0].src, 1200)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="stamp dim">Photo — {photos.length} photographs</p>
+      <h1 class="page-title stamp-wide">Photo Gallery</h1>
+    </header>
+    <Grid items={photos} kind="photo" />
+  </div>
+  <Viewer items={items} hash />
+</Base>

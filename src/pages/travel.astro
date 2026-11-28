@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { trips, posts, tripUrl, postUrl, dot, md, srcset, variant, paletteStyle, PAPER, SITE, firstYear, lastYear } from '../lib/site';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base
+  title={`Travel – ${SITE.name}`}
+  description={`旅行記 ${posts.length} 本の目次。${firstYear}年のポルトガル・モロッコ・スペインから、${lastYear}年のヨルダンまで、${trips.length} の旅。`}
+  path="/travel"
+  palette={PAPER}
+  current="travel"
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="stamp dim">{trips.length} journeys — {posts.length} travelogues — {firstYear}—{lastYear}</p>
+      <h1 class="page-title stamp-wide">Travel</h1>
+    </header>
+  </div>
+  <div class="toc">
+    {trips.map((t) => (
+      <section class="toc-trip" style={paletteStyle(t.palette)} aria-labelledby={`t-${t.slug}`}>
+        <div class="wrap toc-in">
+          <a class="toc-head" href={tripUrl(t.slug)}>
+            <span class="stamp toc-no">{pad(t.no)}</span>
+            <span class="stamp dim">{dot(t.from)} — {md(t.to)} — {t.count} posts</span>
+            <h2 id={`t-${t.slug}`} class="jp-title toc-name">{t.name}</h2>
+            <img src={variant(t.cover.src, 600)} srcset={srcset(t.cover)} sizes="(min-width: 900px) 360px, 100vw" width={t.cover.width} height={t.cover.height} alt="" loading="lazy" decoding="async" />
+          </a>
+          <ol class="toc-list">
+            {t.posts.map((p, i) => (
+              <li><a href={postUrl(p.id)}><span class="stamp">{pad(i + 1)}</span><span>{p.title}</span></a></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .toc { border-top: 1px solid var(--rule); }
+  .toc-trip { background: var(--ground); border-bottom: 1px solid var(--rule); }
+  .toc-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(24px, 4vw, 64px); padding-block: clamp(28px, 4vw, 56px); }
+  .toc-head { display: grid; gap: 8px; align-content: start; color: var(--ink); text-decoration: none; }
+  .toc-no { color: var(--deep); }
+  .toc-name { font-size: clamp(22px, 2.6vw, 34px); }
+  .toc-head img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 10px; }
+  .toc-head:hover .toc-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-decoration-color: var(--deep); }
+  .toc-list { list-style: none; margin: 0; padding: 0; columns: 2 280px; column-gap: 32px; align-self: start; }
+  .toc-list li { break-inside: avoid; }
+  .toc-list a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; align-items: baseline; min-height: 44px; padding-block: 10px 6px; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: 14px; line-height: 1.6; }
+  .toc-list a .stamp { color: var(--ink2); }
+  .toc-list a:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--deep); }
+  @media (max-width: 899px) {
+    .toc-in { grid-template-columns: minmax(0, 1fr); }
+    .toc-head img { max-width: 420px; }
+  }
+</style>

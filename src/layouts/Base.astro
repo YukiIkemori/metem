@@ -1,0 +1,132 @@
+---
+import '../styles/global.css';
+import { SITE, PAPER, paletteStyle, trips, tripUrl, type Palette } from '../lib/site';
+
+interface Props {
+  title: string; // <title> そのもの
+  description: string;
+  path: string; // 正規の URL の道（/travel/jordan/8 など）
+  palette?: Palette;
+  current?: 'travel' | 'photo' | 'illust' | 'novels' | 'about';
+  image?: string; // SNS 用の画像（/_img/1200/… など）
+  noindex?: boolean;
+}
+const { title, description, path, palette = PAPER, current, image, noindex = false } = Astro.props;
+const nav = [
+  { key: 'travel', href: '/travel', label: 'Travel' },
+  { key: 'photo', href: '/photo', label: 'Photo' },
+  { key: 'illust', href: '/illust', label: 'Illust' },
+  { key: 'novels', href: '/novels', label: 'Novels' },
+  { key: 'about', href: '/about', label: 'About' },
+];
+const canonical = new URL(path, SITE.url).href;
+const ogImage = image ? new URL(image, SITE.url).href : undefined;
+---
+<!doctype html>
+<html lang="ja" style={paletteStyle(palette)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={palette.ground} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={/^\/travel\/[^/]+\/\d+$/.test(path) ? 'article' : 'website'} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/feed.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ</a>
+    <header class="head">
+      <div class="wrap head-in">
+        <a class="mark" href="/" aria-label={SITE.name}><span>There's something</span><span>about Metem</span></a>
+        <nav class="nav" aria-label="サイトの目次">
+          {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <p class="foot-name">{SITE.name}<br /><span class="dim">{SITE.tagline}</span></p>
+        <nav class="foot-nav" aria-label="サイトの目次（下）">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        </nav>
+        <small>© {SITE.name} All rights reserved.</small>
+      </div>
+    </footer>
+
+    <dialog class="menu" id="menu" aria-label="目次">
+      <div class="menu-in">
+        <div class="menu-top">
+          <a class="mark" href="/"><span>There's something</span><span>about Metem</span></a>
+          <button class="menu-btn" type="button" data-close style="display:inline-flex">Close</button>
+        </div>
+        <ul class="menu-list">
+          <li><a href="/travel">Travel <span class="stamp dim">{trips.length}</span></a>
+            <ul class="menu-trips">
+              {trips.map((t) => (
+                <li><a href={tripUrl(t.slug)}><span class="stamp dim">{t.from.slice(0, 4)}</span><span>{t.name}</span></a></li>
+              ))}
+            </ul>
+          </li>
+          {nav.slice(1).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+    </dialog>
+
+    <script>
+      // 狭い画面の目次
+      const menu = document.getElementById('menu') as HTMLDialogElement | null;
+      document.querySelector('.head .menu-btn')?.addEventListener('click', () => menu?.showModal());
+      menu?.querySelector('[data-close]')?.addEventListener('click', () => menu.close());
+      menu?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) menu.close();
+      });
+
+      // 地の色。data-ground を持つ区切りが画面の上 4 割の線を越えたら、その区切りの色に入れ替える。
+      // 表紙の「写真とイラスト」の区切りだけは、sequence の側が一画素ずつ色を決める（data-ground="live"）。
+      const root = document.documentElement;
+      const sections = [...document.querySelectorAll<HTMLElement>('[data-ground]')];
+      const base = { ground: root.style.getPropertyValue('--ground'), shade: root.style.getPropertyValue('--shade'), deep: root.style.getPropertyValue('--deep') };
+      let ticking = false;
+      function paint() {
+        ticking = false;
+        const line = innerHeight * 0.4;
+        let cur: HTMLElement | null = null;
+        for (const s of sections) if (s.getBoundingClientRect().top <= line) cur = s;
+        if (cur && cur.dataset.ground === 'live' && cur.getBoundingClientRect().bottom > line) return; // sequence が塗る
+        root.classList.remove('scrub');
+        const g = cur && cur.dataset.ground !== 'live' ? { ground: cur.dataset.ground!, shade: cur.dataset.shade!, deep: cur.dataset.deep! } : base;
+        root.style.setProperty('--ground', g.ground);
+        root.style.setProperty('--shade', g.shade);
+        root.style.setProperty('--deep', g.deep);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', g.ground);
+      }
+      if (sections.length) {
+        addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
+        addEventListener('resize', paint);
+        paint();
+      }
+    </script>
+  </body>
+</html>

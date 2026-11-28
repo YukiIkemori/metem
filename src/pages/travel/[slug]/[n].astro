@@ -1,0 +1,119 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Viewer, { type ViewItem } from '../../../components/Viewer.astro';
+import { trips, tripBySlug, tripUrl, tripPath, postUrl, dot, describe, variant, paletteOf, paletteStyle, SITE, type Post } from '../../../lib/site';
+import { prose } from '../../../lib/prose';
+
+// /travel/<旅>/<n>。n はその旅の中で何本目か（古い順、1 から）
+export function getStaticPaths() {
+  return trips.flatMap((t) => t.posts.map((post, i) => ({ params: { slug: tripPath(t.slug), n: String(i + 1) }, props: { post } })));
+}
+const { post } = Astro.props as { post: Post };
+const trip = tripBySlug.get(post.trip)!;
+const at = trip.posts.indexOf(post);
+const prev = trip.posts[at - 1];
+const next = trip.posts[at + 1];
+const pad = (n: number) => String(n).padStart(2, '0');
+const body = prose(post.html, post.images);
+const items: ViewItem[] = post.images.map((im, k) => ({ ...im, id: `p${k + 1}`, palette: paletteOf(im.src) }));
+---
+<Base
+  title={`${post.title} – ${SITE.name}`}
+  description={describe(post.text)}
+  path={postUrl(post.id)}
+  palette={trip.palette}
+  current="travel"
+  image={post.images[0] ? variant(post.images[0].src, 1200) : variant(trip.cover.src, 1200)}
+>
+  <article class="wrap post">
+    <header class="post-head">
+      <p class="post-meta">
+        <a class="stamp" href={tripUrl(trip.slug)}><span class="trip-name">{trip.name}</span></a>
+        <span class="stamp dim">{pad(at + 1)} / {pad(trip.posts.length)}</span>
+        <time class="stamp dim" datetime={post.date}>{dot(post.date)}</time>
+      </p>
+      <h1 class="jp-title post-title">{post.title}</h1>
+    </header>
+    <div class="prose" set:html={body} />
+  </article>
+
+  <nav class="wrap post-nav" aria-label="この旅の前後の記事">
+    {prev ? (
+      <a class="pn prev" href={postUrl(prev.id)}>
+        <span class="stamp dim">← {pad(at)} / {pad(trip.posts.length)}</span>
+        <span class="pn-t">{prev.title}</span>
+      </a>
+    ) : <span class="pn prev pn-none" />}
+    {next ? (
+      <a class="pn next" href={postUrl(next.id)}>
+        <span class="stamp dim">{pad(at + 2)} / {pad(trip.posts.length)} →</span>
+        <span class="pn-t">{next.title}</span>
+      </a>
+    ) : (
+      <a class="pn next" href={tripUrl(trip.slug)}>
+        <span class="stamp dim">{trip.posts.length} posts →</span>
+        <span class="pn-t">{trip.name}</span>
+      </a>
+    )}
+  </nav>
+
+  <section class="wrap post-trip" aria-labelledby="pt-h">
+    <h2 id="pt-h" class="stamp dim"><a href={tripUrl(trip.slug)}>{trip.name}</a> — {trip.posts.length} posts</h2>
+    <ol class="pt-list">
+      {trip.posts.map((p, i) => (
+        <li>
+          <a href={postUrl(p.id)} aria-current={p === post ? 'page' : undefined}>
+            <span class="stamp">{pad(i + 1)}</span><span>{p.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {items.length > 0 && <Viewer items={items} />}
+</Base>
+
+<style>
+  .post { max-width: calc(700px + 2 * var(--gutter)); }
+  .post-head { display: grid; gap: 18px; padding-block: clamp(40px, 7vw, 96px) clamp(32px, 4vw, 56px); }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+  .post-meta a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--deep); }
+  .post-meta a:hover .trip-name { text-decoration: underline; text-underline-offset: 5px; }
+  .post-meta .trip-name { letter-spacing: 0.08em; }
+  .post-title { font-size: clamp(25px, 3.7vw, 40px); }
+
+  .prose { font-size: 16px; line-height: 2.05; letter-spacing: 0.03em; }
+  .prose :global(p) { margin: 0 0 1.75em; }
+  .prose :global(a) { text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--rule-strong); }
+  .prose :global(a:hover) { text-decoration-color: var(--deep); }
+  .prose :global(.fig) {
+    margin: 2.6em calc((100% - min(960px, 100vw - 2 * var(--gutter))) / 2);
+  }
+  .prose :global(.fig a) { display: block; cursor: zoom-in; }
+  .prose :global(.fig img) { margin-inline: auto; width: auto; max-height: 86svh; }
+  .prose :global(.fig-narrow img) { max-width: min(100%, 640px); }
+  @media (min-width: 900px) {
+    .prose { font-size: 17px; }
+  }
+
+  .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: clamp(56px, 8vw, 104px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-inline: 0; max-width: calc(var(--max) - 2 * var(--gutter)); }
+  .pn { display: grid; gap: 8px; align-content: start; min-height: 120px; padding: 24px var(--gutter); text-decoration: none; color: var(--ink); transition: background-color 0.3s ease; }
+  .pn:hover { background: var(--shade); }
+  .pn.next { text-align: right; border-left: 1px solid var(--rule); }
+  .pn-t { font-size: 16px; font-weight: 500; font-feature-settings: 'palt'; line-height: 1.6; }
+  @media (max-width: 759px) {
+    .post-nav { grid-template-columns: minmax(0, 1fr); margin-inline: 0; }
+    .pn.next { border-left: 0; border-top: 1px solid var(--rule); }
+    .pn { min-height: 0; padding-block: 18px; }
+  }
+
+  .post-trip { display: grid; gap: 14px; padding-top: 48px; }
+  .post-trip h2 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--deep); text-decoration: none; }
+  .pt-list { list-style: none; margin: 0; padding: 0; columns: 3 300px; column-gap: 32px; }
+  .pt-list li { break-inside: avoid; }
+  .pt-list a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; align-items: baseline; min-height: 44px; padding-block: 10px 6px; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: 14px; line-height: 1.6; }
+  .pt-list a .stamp { color: var(--ink2); }
+  .pt-list a:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--deep); }
+  .pt-list a[aria-current] { color: var(--deep); font-weight: 500; }
+  .pt-list a[aria-current] .stamp { color: var(--deep); }
+</style>
