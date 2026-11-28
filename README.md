@@ -6,9 +6,9 @@
 
 | 場所 | 中身 |
 |---|---|
-| `content/posts/<番号>.html` | 旅行記 153 本（2010〜2018）。頭の欄は `title`・`date`・`modified`・`trip`（旅の slug）・`no`（旅の中で何本目か）・`path`（URL）。本文は旧サイトの HTML から飾りを外したもの。**文章には触れていない**（旧サイトの本文と文字単位で一致を確認済み） |
-| `content/trips.json` | 旅 11 本（旧サイトのカテゴリ）。名前・記事数・最初と最後の日付。新しい旅が上 |
-| `content/gallery/photo.json` / `illust.json` | 写真 52 枚・イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/photo-gallery#dsc01710`）にも使う |
+| `content/posts/<番号>.html` | 旅行記 153 本（2010〜2018）。頭の欄は `title`・`description`・`places`・`date`・`modified`・`trip`（旅の slug）・`no`（旅の中で何本目か）・`path`（URL）。本文は旧サイトの HTML から飾りを外したもの。**文章には触れていない**（旧サイトの本文と文字単位で一致を確認済み） |
+| `content/trips.json` | 旅 11 本（旧サイトのカテゴリ）。slug・名前・記事数・最初と最後の日付・`description`・`places`。新しい旅が上 |
+| `content/gallery/photo.json` / `illust.json` | 写真 52 枚・イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/photo/#dsc01710`）にも使う。`alt` は説明から絵の中身だけを抜いたもの。イラストには `artist`・`artistRole` |
 | `content/pages/home.json` | 表紙のお知らせ（2件）と、表紙の大きなイラスト（Fori さん） |
 | `content/pages/about.json` | About（ユウキ・メテム・連絡先 yuki@tsam.jp） |
 | `content/pages/novels.json` | Kindle の3冊と、ラジオ朗読（mp3 の抜粋つき） |
@@ -16,6 +16,8 @@
 | `public/images/livedoor/…` | 昔の livedoor ブログから直に読んでいた 58 枚を取り込んだもの |
 | `raw/` | 2026-11-27 に WordPress の REST から取った写し（移し替えの元） |
 | `tools/import_wp.py` | 移し替えの道具。一度きり。**もう流さない**（手で直した原稿を上書きする） |
+| `tools/add_seo.py` | `description`・`places` を足し、旅の slug の綴りを直した道具。一度きり。もう流さない |
+| `tools/check_seo.py` | 検索向けの欄の検査。**記事の頭の欄や `trips.json` を直したら流す** |
 
 ## URL
 
@@ -24,6 +26,15 @@
 - `/` 表紙、`/travel/<旅>/` 旅の目次、`/travel/<旅>/<no>/` 記事
 - `/photo/`、`/illust/`（一枚ごとの飛び先は `#<id>`）、`/novels/`、`/about/`
 - 作らないもの：コメント（10件。オーナー 2026-11-28）、検索
+
+## 検索と AI の要約のための欄（オーナー 2026-11-28「SEO/AIOを徹底的に意識した作りにしてね」）
+
+- `description`：記事を一本ずつ読んで手で書いた 60〜125 字。**本文にある事実だけ。**その日に何があったかを地名と一緒に前半に置く。
+  器はこれを meta description・OGP・構造化データにそのまま使う
+- `places`：その日の本文に出てくる地名（本文の綴り）。本文に無い地名は前後の日から推して足さない（空の日もある）。
+  本文の誤記は正しい名前で書き、`check_seo.py` の `ALIAS` に本文の綴りを置く（サグラダ・ファミリアなど3つ）
+- 旅の `description`・`places`：旅の目次の頁の説明。旅の記事のどれかに出てくる事実だけ
+- 新しく記事を足したら、この二つも書いて `python3 tools/check_seo.py`
 
 ## メール
 
