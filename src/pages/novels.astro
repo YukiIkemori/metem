@@ -1,5 +1,5 @@
 ---
-// 小説（Kindle の三冊）と、ラジオでの朗読。文言は旧サイトの /novels のまま（content/pages/novels.json）。
+// 小説（Kindle の三冊）。ラジオでの朗読の紹介は 2026-11-28 にオーナーの指示で外した。文言は旧サイトの /novels のまま（content/pages/novels.json）。
 import Base from '../layouts/Base.astro';
 import { SITE, novels, illusts, srcset, variant } from '../lib/site';
 
@@ -9,29 +9,10 @@ const series = (() => {
   const k = novels.series.indexOf('行く');
   return k > 0 ? [novels.series.slice(0, k + 2), novels.series.slice(k + 2)] : [novels.series];
 })();
-const r = novels.radio;
 // 表紙は lorienbacket さんの絵。イラストのギャラリーにも同じ絵がある（そちらで大きく見られる）
 const coverIllust = (src: string) => illusts.find((i) => i.src === src);
 
-// ラジオの説明の中の名前にリンクを張る（旧サイトと同じ二か所）
-type Part = { t: string; href?: string };
-function linkify(text: string): Part[] {
-  const out: Part[] = [];
-  let rest = text;
-  while (rest) {
-    let at = -1, key = '';
-    for (const k of Object.keys(r.links)) {
-      const i = rest.indexOf(k);
-      if (i >= 0 && (at < 0 || i < at)) { at = i; key = k; }
-    }
-    if (at < 0) { out.push({ t: rest }); break; }
-    if (at > 0) out.push({ t: rest.slice(0, at) });
-    out.push({ t: key, href: r.links[key] });
-    rest = rest.slice(at + key.length);
-  }
-  return out;
-}
-const description = `${novels.lead.join('')}Kindle版『${novels.series}』${novels.books.map((b) => b.title).join('・')}の${novels.books.length}冊と、ラジオ「${r.title}」での朗読の抜粋。`;
+const description = `${novels.lead.join('')}Kindle版『${novels.series}』${novels.books.map((b) => b.title).join('・')}の${novels.books.length}冊。`;
 const jsonld = novels.books.map((b) => ({
   '@context': 'https://schema.org',
   '@type': 'Book',
@@ -95,76 +76,6 @@ const jsonld = novels.books.map((b) => ({
     })}
   </ol>
 
-  <section class="radio" id="radio" aria-labelledby="radio-h">
-    <div class="wrap radio-in">
-      <div class="radio-head">
-        <p class="radio-kicker">ラジオで朗読されました</p>
-        <h2 id="radio-h" class="radio-title">{r.title}</h2>
-        <p class="radio-lead">{r.lead}</p>
-      </div>
-      <div class="radio-body">
-        <img class="radio-img" src={r.image.src} width={r.image.width} height={r.image.height} alt="" loading="lazy" decoding="async" />
-        <div class="radio-text">
-          {r.text.map((t) => (
-            <p>{linkify(t).map((p) => (p.href ? <a href={p.href} target="_blank" rel="noopener">{p.t}</a> : p.t))}</p>
-          ))}
-          <p>当該部分のみ抜粋したファイルは「<a href={r.audio} target="_blank" rel="noopener">こちら</a>」</p>
-          <div class="player" data-player>
-            <audio src={r.audio} preload="metadata" controls></audio>
-            <div class="pl-ui" hidden>
-              <button class="pl-btn" type="button" aria-label="再生"><span class="pl-icon" aria-hidden="true"></span><span class="pl-label">再生</span></button>
-              <input class="pl-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="再生する位置" />
-              <span class="pl-time num"><span class="pl-now">00:00</span> / <span class="pl-all">--:--</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <script>
-    // 抜粋の音声。JS があれば、日本語の小さな操作に替える（無ければブラウザの標準の操作のまま）
-    for (const box of document.querySelectorAll<HTMLElement>('[data-player]')) {
-      const audio = box.querySelector('audio')!;
-      const ui = box.querySelector<HTMLElement>('.pl-ui')!;
-      const btn = box.querySelector<HTMLButtonElement>('.pl-btn')!;
-      const label = box.querySelector<HTMLElement>('.pl-label')!;
-      const seek = box.querySelector<HTMLInputElement>('.pl-seek')!;
-      const now = box.querySelector<HTMLElement>('.pl-now')!;
-      const all = box.querySelector<HTMLElement>('.pl-all')!;
-      const mmss = (s: number) => {
-        if (!isFinite(s)) return '--:--';
-        const m = Math.floor(s / 60), r = Math.floor(s % 60);
-        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-      };
-      audio.controls = false;
-      ui.hidden = false;
-      let dragging = false;
-      const draw = () => {
-        now.textContent = mmss(audio.currentTime);
-        all.textContent = mmss(audio.duration);
-        if (!dragging && audio.duration) seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
-      };
-      const state = () => {
-        const playing = !audio.paused;
-        btn.setAttribute('aria-pressed', String(playing));
-        btn.setAttribute('aria-label', playing ? '一時停止' : '再生');
-        label.textContent = playing ? '一時停止' : '再生';
-      };
-      btn.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
-      seek.addEventListener('input', () => {
-        dragging = true;
-        if (audio.duration) now.textContent = mmss((Number(seek.value) / 1000) * audio.duration);
-      });
-      seek.addEventListener('change', () => {
-        dragging = false;
-        if (audio.duration) audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
-      });
-      for (const ev of ['timeupdate', 'loadedmetadata', 'durationchange']) audio.addEventListener(ev, draw);
-      for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, state);
-      draw();
-      state();
-    }
-  </script>
 </Base>
 
 <style>
@@ -207,33 +118,5 @@ const jsonld = novels.books.map((b) => ({
     .book-text { grid-row: 2; grid-column: 1 / -1; padding-top: 20px; }
   }
 
-  /* ラジオ */
-  .radio { margin-top: clamp(72px, 10vw, 128px); background: var(--well); }
-  .radio-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 6vw, 72px); }
-  .radio-head { display: grid; gap: 10px; align-content: start; }
-  .radio-kicker { font-size: 13px; font-weight: 700; color: var(--accent); }
-  .radio-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(24px, 2.6vw, 34px); }
-  .radio-lead { font-size: 14px; line-height: 1.95; color: var(--fg2); max-width: 30em; }
-  .radio-body { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 0 24px; align-items: start; }
-  .radio-img { width: 100px; height: auto; }
-  .radio-text { display: grid; gap: 0.6em; font-size: 15px; line-height: 2; }
-  .player { margin-top: 12px; }
-  .player audio { width: 100%; max-width: 420px; }
-  .pl-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-inline: 14px; background: var(--bg); border: 1px solid var(--line2); }
-  .pl-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px 0 0; border: 0; background: none; cursor: pointer; font-weight: 700; font-size: 15px; }
-  .pl-icon { width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent var(--fg); }
-  .pl-btn[aria-pressed='true'] .pl-icon { width: 12px; height: 14px; border: 0; border-left: 4px solid var(--fg); border-right: 4px solid var(--fg); }
-  .pl-label { min-width: 4.4em; text-align: left; }
-  .pl-seek { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); background: none; cursor: pointer; }
-  .pl-time { color: var(--fg2); white-space: nowrap; font-size: 14px; }
-  @media (max-width: 899px) {
-    .radio-in { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 479px) {
-    .radio-body { grid-template-columns: 72px minmax(0, 1fr); gap: 0 16px; }
-    .radio-img { width: 72px; }
-    .pl-ui { grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; }
-    .pl-time { grid-column: 1 / -1; padding-bottom: 8px; }
-  }
 </style>
 

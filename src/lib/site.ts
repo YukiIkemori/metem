@@ -229,14 +229,6 @@ export const novels = json('content/pages/novels.json') as {
   series: string;
   lead: string[];
   books: { title: string; amazon: string; cover: Img; text: string[] }[];
-  radio: {
-    title: string;
-    lead: string;
-    image: Img;
-    text: string[];
-    links: Record<string, string>;
-    audio: string;
-  };
 };
 
 export const firstYear = year(posts[0].date);
