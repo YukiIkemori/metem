@@ -42,7 +42,7 @@
 npm ci && npm run build && npx astro preview   # http://localhost:4321/
 node tools/verify.cjs                          # 立てたまま。全171頁、2分半。問題があれば終了コード 1
 node tools/verify.cjs /about/                  # 一頁だけ
-URL=https://tsam.jp node tools/verify.cjs      # 見本や本番を測る
+URL=https://www.tsam.jp node tools/verify.cjs      # 見本や本番を測る
 python3 tools/check_seo.py                     # 説明文と地名
 ```
 

@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const BASE = (process.env.URL || 'http://localhost:4321').replace(/\/$/, '');
-const ORIGIN = 'https://tsam.jp';
+const ORIGIN = 'https://www.tsam.jp';
 const OUT = process.env.VERIFY_OUT || '.';
 const dist = path.join(__dirname, '../dist');
 const ALL = [320, 390, 1440];

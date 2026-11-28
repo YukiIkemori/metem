@@ -11,7 +11,7 @@ const json = (p: string) => JSON.parse(read(p));
 export const SITE = {
   name: "There's something about Metem",
   ja: 'ユウキとメテムの旅の記録',
-  url: 'https://tsam.jp',
+  url: 'https://www.tsam.jp',
 };
 
 // ---- 画像 ----------------------------------------------------------------------
