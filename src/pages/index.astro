@@ -6,9 +6,12 @@
 import Base from '../layouts/Base.astro';
 import {
   SITE, home, illusts, artists, trips, posts, novels, about, firstYear, lastYear,
-  wall, duo, showcase, og, srcset, variant, dot, year, jpRange,
+  wall, duo, showcase, og, srcset, variant, dot,
 } from '../lib/site';
 
+// 入口に一枚ずつ置く絵：イラストは showcase の一枚目、旅行記は lorienbacket さんの旅の絵がある一番新しい旅
+const illustFace = showcase[0];
+const tripFace = trips.find((x) => x.art)!.art!;
 const doors = [
   { href: '/illust/', name: 'イラスト', n: `${illusts.length}枚・${artists.length}人`, main: true },
   { href: '/travel/', name: '旅行記', n: `${trips.length}の旅・${posts.length}本` },
@@ -130,86 +133,32 @@ const jsonld = [
     </div>
   </section>
 
-  <!-- 38人が描いたメテム -->
-  <section class="tone-night show" aria-labelledby="show-h">
-    <div class="wrap">
-      <div class="sh">
+  <!-- イラストと旅行記の入口（一覧は各頁に置く。オーナー 2026-11-28「トップページに目次的なのは置かなくていい。各コンテンツ入り口のリンクだけ」） -->
+  <section class="tone-night entry" aria-labelledby="show-h">
+    <div class="wrap entry-in">
+      <a class="entry-fig" href="/illust/" tabindex="-1" aria-hidden="true">
+        <img src={variant(illustFace.src, 1200)} srcset={srcset(illustFace)} sizes="(min-width: 900px) 560px, 100vw" width={illustFace.width} height={illustFace.height} alt="" loading="lazy" decoding="async" />
+      </a>
+      <div class="entry-text">
         <p class="label">イラスト</p>
-        <h2 id="show-h" class="sh-title"><span class="nb">{artists.length}人が描いた、</span><span class="nb">メテム</span></h2>
-        <p class="sh-lead">メテムのイラスト{illusts.length}枚。{artists.length}人の方に描いていただきました。押すと大きく見られます。</p>
+        <h2 id="show-h" class="sh-title"><a href="/illust/"><span class="nb">{artists.length}人が描いた、</span><span class="nb">メテム</span></a></h2>
+        <p class="sh-lead">メテムのイラスト{illusts.length}枚。漫画家の九井諒子さんほか、{artists.length}人の方に描いていただきました。</p>
+        <p class="entry-act"><a class="btn btn-gold" href="/illust/">イラストを見る<span class="btn-n">{illusts.length}枚</span></a></p>
       </div>
-      <ul class="works">
-        {showcase.map((it, i) => (
-          <li class={`w w${i + 1}`}>
-            <a href={`/illust/#${it.id}`}>
-              <img
-                src={variant(it.src, i === 0 ? 1200 : 600)}
-                srcset={srcset(it)}
-                sizes={i === 0 ? '(min-width: 900px) 760px, 100vw' : '(min-width: 900px) 380px, 50vw'}
-                width={it.width}
-                height={it.height}
-                alt={it.alt}
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="w-by">{it.artist}さん</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="credits">
-        <h3 class="credits-title">描いてくださった方<span class="credits-n">{artists.length}人</span></h3>
-        <p class="credits-list">
-          {artists.map((a) => <span class="who">{a.name}さん</span>)}
-        </p>
-      </div>
-      <p class="show-act">
-        <a class="btn btn-gold" href="/illust/">イラストを全部見る<span class="btn-n">{illusts.length}枚</span></a>
-      </p>
     </div>
   </section>
 
-  <!-- 旅行記 -->
-  <section class="journeys" aria-labelledby="trips-h">
-    <div class="wrap">
-      <div class="sh-row">
-        <div class="sh">
-          <p class="label">旅行記</p>
-          <h2 id="trips-h" class="sh-title"><a href="/travel/">{trips.length}の旅、{posts.length}本</a></h2>
-          <p class="sh-lead">{firstYear}〜{lastYear}年の旅を、新しい順に。旅先を lorienbacket さんが描いてくださった旅は、その絵が表紙です。</p>
-        </div>
-        <a class="more" href="/travel/">旅の一覧へ</a>
+  <section class="entry entry-paper" aria-labelledby="trips-h">
+    <div class="wrap entry-in entry-flip">
+      <a class="entry-fig" href="/travel/" tabindex="-1" aria-hidden="true">
+        <img src={variant(tripFace.src, 1200)} srcset={srcset(tripFace)} sizes="(min-width: 900px) 560px, 100vw" width={tripFace.width} height={tripFace.height} alt="" loading="lazy" decoding="async" />
+      </a>
+      <div class="entry-text">
+        <p class="label">旅行記</p>
+        <h2 id="trips-h" class="sh-title"><a href="/travel/">{trips.length}の旅、{posts.length}本</a></h2>
+        <p class="sh-lead">{firstYear}〜{lastYear}年、ヨルダン、ウズベキスタン、インド、ネパール、中欧・東欧などを旅した記録です。</p>
+        <p class="entry-act"><a class="btn btn-red" href="/travel/">旅行記を読む<span class="btn-n">{trips.length}の旅</span></a></p>
       </div>
-      <ol class="trips">
-        {trips.map((t) => {
-          const im = t.art ?? t.cover;
-          return (
-            <li>
-              <a class="trip" href={t.url}>
-                <span class="trip-fig">
-                  <img
-                    src={variant(im.src, 600)}
-                    srcset={srcset(im)}
-                    sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 132px"
-                    width={im.width}
-                    height={im.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="trip-yr num">{year(t.from)}</span>
-                  {t.art && <span class="trip-art">絵：{t.art.artist}さん</span>}
-                </span>
-                <span class="trip-text">
-                  <span class="trip-name">{t.name}</span>
-                  <span class="trip-meta num">{jpRange(t.from, t.to)}・全{t.count}本</span>
-                  <span class="trip-places">{t.places.join('、')}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   </section>
 
@@ -386,7 +335,7 @@ const jsonld = [
   .duo-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(36px, 5.5vw, 88px); align-items: center; }
   .duo-fig { margin: 0 18px 0 0; }
   .duo-fig a { display: block; box-shadow: 18px 18px 0 var(--gold); }
-  .duo-fig img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--paper2); }
+  .duo-fig img { width: 100%; height: auto; background: var(--paper2); }
   .duo-fig figcaption { margin-top: 30px; font-size: 13px; color: var(--ink2); }
   .duo-text { display: grid; gap: 4px; align-content: center; }
   .duo-sh { margin-bottom: clamp(20px, 3vw, 32px); }
@@ -412,90 +361,19 @@ const jsonld = [
     .cards { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* ---- 38人が描いたメテム（夜） ---- */
-  .show { margin-top: clamp(72px, 10vw, 128px); padding-block: clamp(64px, 9vw, 112px); }
-  .works { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
-  .w { overflow: hidden; }
-  .w a { position: relative; display: block; height: 100%; color: var(--moon); text-decoration: none; cursor: zoom-in; }
-  .w img { width: 100%; height: 100%; object-fit: cover; background: var(--night2); transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .w a:hover img { transform: scale(1.015); }
-  .w-by {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    padding: 4px 12px;
-    background: var(--night);
-    color: var(--moon);
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.6;
-  }
-  .w a:hover .w-by { color: var(--gold); }
-  .w1 { grid-column: 1 / 9; grid-row: 1 / 3; }
-  .w2, .w3 { grid-column: 9 / 13; aspect-ratio: 16 / 9; }
-  .w4, .w5, .w6, .w7 { grid-column: span 3; aspect-ratio: 3 / 4; }
-  .w8, .w9, .w10 { grid-column: span 4; aspect-ratio: 16 / 9; }
-  .w1 .w-by { font-size: 14px; padding: 6px 14px; }
+  /* ---- イラストと旅行記の入口 ---- */
+  .entry { padding-block: clamp(64px, 9vw, 112px); }
+  .tone-night.entry { margin-top: clamp(72px, 10vw, 128px); }
+  .entry-in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(36px, 5.5vw, 88px); align-items: center; }
+  .entry-flip .entry-fig { order: 2; }
+  .entry-fig { display: block; }
+  .entry-fig img { width: 100%; height: auto; background: var(--night2); box-shadow: 0 18px 36px rgb(0 0 0 / 0.3); }
+  .entry-text { display: grid; gap: 4px; }
+  .entry-text .sh-title a { color: inherit; text-decoration: none; }
+  .entry-act { margin-top: clamp(20px, 3vw, 28px); }
   @media (max-width: 899px) {
-    .works { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .w1, .w8 { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 9; }
-    .w2, .w3, .w9, .w10 { grid-column: auto; }
-    .w4, .w5, .w6, .w7 { grid-column: auto; }
-    .w-by { font-size: 12px; padding: 3px 9px; }
-  }
-  .credits { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 12px 40px; margin-top: clamp(40px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--line); }
-  .credits-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 20px; line-height: 1.4; letter-spacing: 0.04em; }
-  .credits-n { display: block; margin-top: 4px; font-family: var(--f); font-size: 14px; font-weight: 500; color: var(--gold); }
-  .credits-list { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 15px; line-height: 1.9; color: var(--moon2); }
-  .who { white-space: nowrap; }
-  .who:not(:last-child)::after { content: '／'; padding-inline: 0.5em; color: rgb(246 241 231 / 0.3); }
-  .show-act { margin-top: clamp(32px, 5vw, 48px); }
-  @media (max-width: 759px) {
-    .credits { grid-template-columns: minmax(0, 1fr); }
-    .credits-n { display: inline; margin: 0 0 0 10px; }
-    .credits-list { font-size: 14px; line-height: 1.85; }
-  }
-
-  /* ---- 旅行記 ---- */
-  .journeys { padding-top: clamp(72px, 10vw, 128px); }
-  .trips { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 26px; }
-  .trip { display: grid; gap: 14px; align-content: start; color: var(--ink); text-decoration: none; }
-  .trip-fig { position: relative; display: block; overflow: hidden; }
-  .trip-fig img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper2); transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .trip:hover .trip-fig img { transform: scale(1.03); }
-  .trip-yr {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    padding: 8px 14px 0 0;
-    background: var(--paper);
-    color: var(--red-t);
-    font-family: var(--d);
-    font-weight: 400;
-    font-synthesis: none;
-    font-size: 30px;
-    line-height: 1;
-    letter-spacing: 0.02em;
-  }
-  .trip-art { position: absolute; top: 0; right: 0; padding: 3px 10px; background: var(--night); color: var(--moon); font-size: 12px; font-weight: 700; line-height: 1.6; }
-  .trip-text { display: grid; gap: 4px; }
-  .trip-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.35; letter-spacing: 0.02em; }
-  .trip:hover .trip-name { color: var(--red-t); }
-  .trip-meta { font-size: 14px; font-weight: 700; }
-  .trip-places { font-size: 13px; color: var(--ink2); line-height: 1.75; }
-  @media (max-width: 899px) and (min-width: 600px) {
-    .trips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 599px) {
-    .trips { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 2px solid var(--ink); }
-    .trips li { border-bottom: 1px solid var(--line); }
-    .trip { grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; padding-block: 16px; }
-    .trip-fig img { aspect-ratio: 4 / 3; }
-    .trip-yr { font-size: 17px; padding: 5px 8px 0 0; }
-    .trip-art { display: none; }
-    .trip-name { font-size: 18px; }
-    .trip-meta { font-size: 13px; }
-    .trip-places { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .entry-in { grid-template-columns: minmax(0, 1fr); }
+    .entry-flip .entry-fig { order: 0; }
   }
 
   /* ---- 小説（赤の帯） ---- */
