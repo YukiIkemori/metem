@@ -1,5 +1,12 @@
 # tsam.jp の切り替え手順（メールを守る順番）
 
+> **2026-11-28 14:28 JST 方針を変えた（ユーザーがカードで選択）：新しいサイトは www.tsam.jp で出す。**
+> apex の tsam.jp（A・MX）と Gmail の送信設定は動かさない。www の付かない tsam.jp は旧 WordPress のまま残る（さくらに入れないので転送も置けない）。
+> この時点で済んでいたこと：A・MX の TTL を 300 に、A `mail.tsam.jp` = 160.16.226.77 を追加（Dots。どちらも害は無いので残してある）。
+> MX は `10 tsam.jp.` のまま。Gmail は ikemori@tsam.co.jp の送信サーバーを wp.tsam.co.jp:465 に替える画面まで進めて止めた（yuki@tsam.jp は Gmail に差出人の登録が無かった。Dots 調べ）。
+> 下の手順は apex を動かすときのために残す。www の手順：Firebase の tsam-jp に www.tsam.jp を足し、Dots が DNS を置く → 証明書が出たら live → `URL=https://www.tsam.jp node tools/verify.cjs`
+
+
 2026-11-28 に書いた。同じ日、ユーザーが「これで引っ越し手続き進めてもらえる？」（11:30 JST）。経過は末尾。各段の数字は 2026-11-27 23:30 UTC に公開の DNS で見たもの。
 
 ## いまの DNS（お名前.com、NS は 01〜04.dnsv.jp）
