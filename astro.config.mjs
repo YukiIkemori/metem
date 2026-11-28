@@ -1,11 +1,11 @@
 import { defineConfig } from 'astro/config';
 
 // tsam.jp（There's something about Metem）。Firebase Hosting に dist/ をそのまま置く。
-// build.format を 'file' にしているのは、旧サイトの URL（/archives/2616、/photo-gallery。末尾スラッシュなし）を
-// そのまま残すため。Firebase 側は cleanUrls で .html を外す（tsam.co.jp と同じ作り）。
+// URL は旧サイトに合わせず、末尾スラッシュつきのフォルダの形にした（/travel/jordan/8/）。
+// オーナー 2026-11-28「旧URLとか気にしなくていいから、新しい整理しやすいURL構造にしていい」。
 export default defineConfig({
   site: 'https://tsam.jp',
-  trailingSlash: 'never',
-  build: { format: 'file', inlineStylesheets: 'auto' },
+  trailingSlash: 'always',
+  build: { format: 'directory', inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
 });

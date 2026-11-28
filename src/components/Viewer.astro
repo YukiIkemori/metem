@@ -1,16 +1,16 @@
 ---
 // 拡大して見る。写真・イラスト・記事の写真で共通。
 // 押した絵から開き、左右の矢印・キーボードの ← →・指で横に払う、で前後へ送る。下に払うか Esc で閉じる。
-// 地の色は、いま見ている一枚の色に移っていく（tools/colors.py が一枚ずつ測った色）。
-// hash を使う頁（ギャラリー）は、開いている一枚の #id を URL に出す（/photo#dsc01710）。その URL で着くと、その一枚を開いた状態になる。
-import { srcset, variant, type Img, type Palette } from '../lib/site';
+// 地は暗い色一つ（写真の色をそのまま見るため。一稿目のように一枚ごとに地の色を変えることはしない）。
+// hash を使う頁（ギャラリー）は、開いている一枚の #id を URL に出す（/photo/#dsc01710）。その URL で着くと、その一枚を開いた状態になる。
+import { srcset, variant, type Img } from '../lib/site';
 
 export type ViewItem = Img & {
   id: string;
-  palette: Palette;
-  kicker?: string; // 札（Photo 01 など）
+  alt?: string;
+  kicker?: string; // 説明の上の小さな札（「写真 1」「九井諒子さん」など）
   text?: string; // 説明（旧サイトの説明そのまま）
-  pair?: Img & { palette: Palette; kicker: string; text: string; label: string; back: string };
+  pair?: Img & { alt?: string; kicker: string; text: string; label: string; back: string };
 };
 interface Props {
   items: ViewItem[];
@@ -24,8 +24,7 @@ const data = items.map((it) => ({
   full: it.src,
   w: it.width,
   h: it.height,
-  g: it.palette.ground,
-  d: it.palette.deep,
+  alt: it.alt ?? '',
   text: it.text ?? '',
   kicker: it.kicker ?? '',
   pair: it.pair
@@ -35,8 +34,7 @@ const data = items.map((it) => ({
         full: it.pair.src,
         w: it.pair.width,
         h: it.pair.height,
-        g: it.pair.palette.ground,
-        d: it.pair.palette.deep,
+        alt: it.pair.alt ?? '',
         kicker: it.pair.kicker,
         text: it.pair.text,
         label: it.pair.label,
@@ -48,8 +46,8 @@ const data = items.map((it) => ({
 <dialog class="viewer" aria-label="拡大して見る" tabindex="-1" data-hash={hash ? '1' : undefined}>
   <div class="v-wrap">
     <div class="v-top">
-      <p class="stamp v-count" aria-live="polite"><span class="v-i">1</span> / <span class="v-n">{items.length}</span></p>
-      <button class="v-btn v-close" type="button">Close <span aria-hidden="true">×</span></button>
+      <p class="v-count" aria-live="polite"><span class="v-i">1</span> / <span class="v-n">{items.length}</span></p>
+      <button class="v-btn v-close" type="button">閉じる <span aria-hidden="true">×</span></button>
     </div>
     <div class="v-stage">
       <img class="v-a" alt="" decoding="async" />
@@ -59,24 +57,24 @@ const data = items.map((it) => ({
     </div>
     <div class="v-cap">
       <div>
-        <p class="stamp v-credit"></p>
+        <p class="v-credit"></p>
         <p class="v-text"></p>
       </div>
       <div class="v-acts">
         <button class="v-btn v-pair" type="button" hidden></button>
-        <a class="v-btn v-full" href="#" target="_blank" rel="noopener">原寸</a>
+        <a class="v-btn v-full" href="#" target="_blank" rel="noopener">元の大きさで見る</a>
       </div>
     </div>
     <div class="v-nav-low">
-      <button class="v-btn v-prev" type="button">← Prev</button>
-      <button class="v-btn v-next" type="button">Next →</button>
+      <button class="v-btn v-prev" type="button">← 前へ</button>
+      <button class="v-btn v-next" type="button">次へ →</button>
     </div>
   </div>
-  <script type="application/json" class="v-data" set:html={JSON.stringify(data)} />
+  <script type="application/json" class="v-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 </dialog>
 
 <script>
-  type Shot = { src: string; set: string; full: string; w: number; h: number; g: string; d: string };
+  type Shot = { src: string; set: string; full: string; w: number; h: number; alt: string };
   type Item = Shot & { id: string; text: string; kicker: string; pair: (Shot & { kicker: string; text: string; label: string; back: string }) | null };
 
   const dlg = document.querySelector<HTMLDialogElement>('dialog.viewer');
@@ -105,11 +103,6 @@ const data = items.map((it) => ({
     const sizes = '(min-width: 760px) 86vw, 100vw';
     const preload = (s: Shot) => { const im = new Image(); im.sizes = sizes; im.srcset = s.set; im.src = s.src; };
 
-    function paint(s: Shot) {
-      dlg!.style.setProperty('--vg', s.g);
-      dlg!.style.setProperty('--vd', s.d);
-    }
-
     // 二枚の img を入れ替えて、重ねながら見せる（dir: -1 前へ / 1 次へ / 0 その場で）
     // 速く送ったとき、前の読み込みの終わりが後から来ても取り違えないよう、番号で確かめる
     let token = 0;
@@ -137,14 +130,13 @@ const data = items.map((it) => ({
       front = next; back = cur;
     }
 
-    // 絞り込み（イラストの絵描きさん）で隠れている一枚は飛ばす
+    // 絞り込み（イラストの描いた方）で隠れている一枚は飛ばす
     const order = () => items.map((_, k) => k).filter((k) => !document.getElementById(items[k].id)?.hidden);
     function render(dir: number) {
       const it = items[index];
       const p = showingPair && it.pair ? it.pair : null;
       const s: Shot = p ?? it;
-      swap(s, (p ? p.text : it.text) || '', dir);
-      paint(s);
+      swap(s, s.alt || (p ? p.text : it.text) || '', dir);
       const ord = order();
       const at = ord.indexOf(index);
       count.textContent = String(at + 1);

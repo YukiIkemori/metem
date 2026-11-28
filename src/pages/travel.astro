@@ -1,58 +1,92 @@
 ---
+// 旅行記の目次。11 の旅を新しい順に、旅ごとの説明・行った場所・全部の記事への線と一緒に並べる。
 import Base from '../layouts/Base.astro';
-import { trips, posts, tripUrl, postUrl, dot, md, srcset, variant, paletteStyle, PAPER, SITE, firstYear, lastYear } from '../lib/site';
-const pad = (n: number) => String(n).padStart(2, '0');
+import { SITE, trips, posts, firstYear, lastYear, srcset, variant, jpRange, dayOf } from '../lib/site';
+
+const description = `旅行記${posts.length}本の目次。${firstYear}年のポルトガル・モロッコ・スペインから${lastYear}年のヨルダンまで、ユウキとメテムの${trips.length}の旅を新しい順に。旅ごとに行った場所と全部の記事を並べています。`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '旅行記',
+    description,
+    url: `${SITE.url}/travel/`,
+    inLanguage: 'ja',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: trips.length,
+      itemListElement: trips.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE.url}${t.url}` })),
+    },
+  },
+];
 ---
 <Base
-  title={`Travel – ${SITE.name}`}
-  description={`旅行記 ${posts.length} 本の目次。${firstYear}年のポルトガル・モロッコ・スペインから、${lastYear}年のヨルダンまで、${trips.length} の旅。`}
-  path="/travel"
-  palette={PAPER}
+  title={`旅行記｜${trips.length}の旅・${posts.length}本の目次`}
+  description={description}
+  path="/travel/"
   current="travel"
+  crumbs={[{ name: '表紙', href: '/' }]}
+  here="旅行記"
+  jsonld={jsonld}
 >
+  <header class="wrap page-head">
+    <h1 class="page-title">旅行記</h1>
+    <p class="page-meta">{firstYear}〜{lastYear}年・{trips.length}の旅・{posts.length}本</p>
+  </header>
+
   <div class="wrap">
-    <header class="page-head">
-      <p class="stamp dim">{trips.length} journeys — {posts.length} travelogues — {firstYear}—{lastYear}</p>
-      <h1 class="page-title stamp-wide">Travel</h1>
-    </header>
-  </div>
-  <div class="toc">
-    {trips.map((t) => (
-      <section class="toc-trip" style={paletteStyle(t.palette)} aria-labelledby={`t-${t.slug}`}>
-        <div class="wrap toc-in">
-          <a class="toc-head" href={tripUrl(t.slug)}>
-            <span class="stamp toc-no">{pad(t.no)}</span>
-            <span class="stamp dim">{dot(t.from)} — {md(t.to)} — {t.count} posts</span>
-            <h2 id={`t-${t.slug}`} class="jp-title toc-name">{t.name}</h2>
-            <img src={variant(t.cover.src, 600)} srcset={srcset(t.cover)} sizes="(min-width: 900px) 360px, 100vw" width={t.cover.width} height={t.cover.height} alt="" loading="lazy" decoding="async" />
+    <ol class="tl">
+      {trips.map((t, i) => (
+        <li class="tl-trip">
+          <a class="tl-cover" href={t.url} tabindex="-1" aria-hidden="true">
+            <img src={variant(t.cover.src, 600)} srcset={srcset(t.cover)} sizes="(min-width: 900px) 380px, 100vw" width={t.cover.width} height={t.cover.height} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
           </a>
-          <ol class="toc-list">
-            {t.posts.map((p, i) => (
-              <li><a href={postUrl(p.id)}><span class="stamp">{pad(i + 1)}</span><span>{p.title}</span></a></li>
-            ))}
-          </ol>
-        </div>
-      </section>
-    ))}
+          <div class="tl-text">
+            <p class="tl-meta num">{jpRange(t.from, t.to)}・全{t.count}本</p>
+            <h2 id={`t-${t.slug}`} class="tl-name"><a href={t.url}>{t.name}</a></h2>
+            <p class="tl-places">{t.places.join('、')}</p>
+            <p class="tl-desc">{t.description}</p>
+            <ol class="tl-days">
+              {t.posts.map((p) => <li><a href={p.path}>{dayOf(p)}</a></li>)}
+            </ol>
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 </Base>
 
 <style>
-  .toc { border-top: 1px solid var(--rule); }
-  .toc-trip { background: var(--ground); border-bottom: 1px solid var(--rule); }
-  .toc-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(24px, 4vw, 64px); padding-block: clamp(28px, 4vw, 56px); }
-  .toc-head { display: grid; gap: 8px; align-content: start; color: var(--ink); text-decoration: none; }
-  .toc-no { color: var(--deep); }
-  .toc-name { font-size: clamp(22px, 2.6vw, 34px); }
-  .toc-head img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-top: 10px; }
-  .toc-head:hover .toc-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-decoration-color: var(--deep); }
-  .toc-list { list-style: none; margin: 0; padding: 0; columns: 2 280px; column-gap: 32px; align-self: start; }
-  .toc-list li { break-inside: avoid; }
-  .toc-list a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; align-items: baseline; min-height: 44px; padding-block: 10px 6px; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: 14px; line-height: 1.6; }
-  .toc-list a .stamp { color: var(--ink2); }
-  .toc-list a:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--deep); }
-  @media (max-width: 899px) {
-    .toc-in { grid-template-columns: minmax(0, 1fr); }
-    .toc-head img { max-width: 420px; }
+  .tl { list-style: none; border-top: 2px solid var(--ink); }
+  .tl-trip {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 20px clamp(24px, 4vw, 56px);
+    padding-block: clamp(28px, 4vw, 48px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .tl-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper2); }
+  .tl-text { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .tl-meta { font-size: 13px; color: var(--ink2); }
+  .tl-name { font-size: clamp(24px, 2.8vw, 34px); font-weight: 900; line-height: 1.3; }
+  .tl-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+  .tl-name a:hover { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; }
+  .tl-places { font-size: 14px; color: var(--ink2); }
+  .tl-desc { font-size: 15px; line-height: 1.9; max-width: 40em; margin-top: 4px; }
+  .tl-days { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tl-days a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--rule2);
+    color: var(--ink);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .tl-days a:hover { border-color: var(--blue); color: var(--blue); }
+  @media (max-width: 759px) {
+    .tl-trip { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

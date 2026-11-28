@@ -1,6 +1,6 @@
 // 画像の縮小版を作る（public/_img/<長辺>/<元の道>.webp）。
 //
-// 元の画像は旧サイトと同じ道（/wp-content/uploads/…、/images/livedoor/…）に置いてあり、
+// 元の画像は public/images/<年>/<月>/… と public/images/livedoor/… に置いてあり、
 // 外から直に張られていても切れないよう、そのまま配る。並べて見せるときは縮小版を使う。
 //   600  … 一覧・スマホの並び
 //   1200 … パソコンの並び・記事の中
@@ -15,7 +15,7 @@ const ROOT = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const PUB = path.join(ROOT, 'public');
 const OUT = path.join(PUB, '_img');
 const SIZES = [600, 1200, 2000];
-const DIRS = ['wp-content/uploads', 'images/livedoor'];
+const DIRS = ['images'];
 const EXT = /\.(jpe?g|png|gif)$/i;
 
 async function* walk(dir) {

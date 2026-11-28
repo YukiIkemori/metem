@@ -1,28 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, PAPER } from '../lib/site';
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/travel', label: 'Travel' },
-  { href: '/photo', label: 'Photo' },
-  { href: '/illust', label: 'Illust' },
-  { href: '/novels', label: 'Novels' },
-  { href: '/about', label: 'About' },
+  { href: '/', label: '表紙' },
+  { href: '/travel/', label: '旅行記' },
+  { href: '/photo/', label: '写真' },
+  { href: '/illust/', label: 'イラスト' },
+  { href: '/novels/', label: '小説' },
+  { href: '/about/', label: 'プロフィール' },
 ];
 ---
-<Base title={`Not Found – ${SITE.name}`} description="この頁は見つかりませんでした。" path="/404" palette={PAPER} noindex>
+<Base title="ページが見つかりません｜There's something about Metem" description="お探しのページは見つかりませんでした。" path="/404.html" noindex>
   <div class="wrap nf">
-    <p class="stamp dim">404</p>
-    <h1 class="page-title stamp-wide">Not Found</h1>
-    <p class="nf-text">この頁は見つかりませんでした。</p>
+    <h1 class="page-title">ページが見つかりません</h1>
+    <p class="nf-text">お探しのページは見つかりませんでした。下のどれかから辿ってみてください。</p>
     <ul class="nf-links">
-      {links.map((l) => <li><a class="go stamp" href={l.href}><span>{l.label}</span></a></li>)}
+      {links.map((l) => <li><a class="more" href={l.href}>{l.label}</a></li>)}
     </ul>
   </div>
 </Base>
 
 <style>
-  .nf { display: grid; gap: 18px; padding-block: clamp(56px, 10vw, 140px) 0; min-height: 50svh; align-content: start; }
-  .nf-text { font-size: 15px; }
-  .nf-links { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .nf { display: grid; gap: 18px; padding-block: clamp(56px, 10vw, 120px) 0; min-height: 50svh; align-content: start; }
+  .nf-text { font-size: 16px; }
+  .nf-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 8px; }
 </style>

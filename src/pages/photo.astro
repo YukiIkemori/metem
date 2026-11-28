@@ -1,36 +1,60 @@
 ---
+// 写真のギャラリー。並びと説明は旧サイトのまま（content/gallery/photo.json）。
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Viewer, { type ViewItem } from '../components/Viewer.astro';
-import { photos, illustById, PAPER, SITE, variant } from '../lib/site';
+import { SITE, photos, illustById, variant } from '../lib/site';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const items: ViewItem[] = photos.map((p) => {
   const il = p.pair ? illustById.get(p.pair) : undefined;
   return {
     ...p,
-    kicker: `Photo ${pad(p.no)}`,
     text: p.caption,
     pair: il
-      ? { ...il, kicker: `Illust ${pad(il.no)}`, text: il.caption, label: 'この場所のイラスト', back: '写真に戻る' }
+      ? { ...il, kicker: `${il.artist}さんのイラスト`, text: il.caption, label: '同じ場所のイラスト', back: '写真に戻る' }
       : undefined,
   };
 });
+const description = `旅先の写真${photos.length}枚。メキシコのテオティワカン、ヨルダンのペトラ遺跡、ウズベキスタンのサマルカンド、インドのガンジス河ほか。一枚ずつ大きく見られて、旅の一言が添えてあります。`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ImageGallery',
+    name: '旅先の写真',
+    description,
+    url: `${SITE.url}/photo/`,
+    inLanguage: 'ja',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/` },
+    associatedMedia: photos.map((p) => ({
+      '@type': 'ImageObject',
+      contentUrl: `${SITE.url}${p.src}`,
+      thumbnailUrl: `${SITE.url}${variant(p.src, 600)}`,
+      url: `${SITE.url}/photo/#${p.id}`,
+      width: p.width,
+      height: p.height,
+      caption: p.caption,
+      description: p.alt,
+    })),
+  },
+];
 ---
 <Base
-  title={`Photo Gallery – ${SITE.name}`}
-  description="旅先の写真 52 枚。メキシコのテオティワカン、ヨルダンのペトラ遺跡、ウズベキスタンのサマルカンド、インドのガンジス河ほか。"
-  path="/photo"
-  palette={PAPER}
+  title={`旅先の写真${photos.length}枚｜テオティワカン・ペトラ・サマルカンド`}
+  description={description}
+  path="/photo/"
   current="photo"
   image={variant(photos[0].src, 1200)}
+  imageAlt={photos[0].alt}
+  crumbs={[{ name: '表紙', href: '/' }]}
+  here="写真"
+  jsonld={jsonld}
 >
   <div class="wrap">
     <header class="page-head">
-      <p class="stamp dim">Photo — {photos.length} photographs</p>
-      <h1 class="page-title stamp-wide">Photo Gallery</h1>
+      <h1 class="page-title">写真</h1>
+      <p class="page-lead">旅先の写真{photos.length}枚。押すと大きく見られて、一枚ずつに一言が添えてあります。</p>
     </header>
-    <Grid items={photos} kind="photo" />
+    <Grid items={photos} />
   </div>
   <Viewer items={items} hash />
 </Base>

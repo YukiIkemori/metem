@@ -1,10 +1,8 @@
 ---
-// 小説（Kindle の三冊）と、ラジオの朗読。文言は旧サイトの /novels のまま（content/pages/novels.json）。
+// 小説（Kindle の三冊）と、ラジオでの朗読。文言は旧サイトの /novels のまま（content/pages/novels.json）。
 import Base from '../layouts/Base.astro';
-import { SITE, novels, illusts, paletteOf, srcset, variant } from '../lib/site';
+import { SITE, novels, illusts, srcset, variant } from '../lib/site';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const pal = paletteOf(novels.books[0].cover.src);
 const lines = (s: string) => s.split(/\n+/).map((x) => x.trim()).filter(Boolean);
 const r = novels.radio;
 // 表紙は lorienbacket さんの絵。イラストのギャラリーにも同じ絵がある（そちらで大きく見られる）
@@ -28,18 +26,33 @@ function linkify(text: string): Part[] {
   }
   return out;
 }
+const description = `${novels.lead.join('')}Kindle版『${novels.series}』${novels.books.map((b) => b.title).join('・')}の${novels.books.length}冊と、ラジオ「${r.title}」での朗読の抜粋。`;
+const jsonld = novels.books.map((b) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: `${novels.series} ${b.title}`,
+  bookFormat: 'https://schema.org/EBook',
+  inLanguage: 'ja',
+  image: `${SITE.url}${variant(b.cover.src, 1200)}`,
+  url: b.amazon,
+  description: lines(b.text.join('\n')).join(''),
+  isPartOf: { '@type': 'BookSeries', name: novels.series },
+}));
 ---
 <Base
-  title={`Novels – ${SITE.name}`}
-  description={`${novels.lead.join('')}Kindle 版『${novels.series}』${novels.books.map((b) => b.title).join('・')}の三冊と、ラジオ「${r.title}」での朗読。`}
-  path="/novels"
-  palette={pal}
+  title={`小説『${novels.series}』｜Kindle版${novels.books.length}冊`}
+  description={description}
+  path="/novels/"
   current="novels"
   image={variant(novels.books[0].cover.src, 1200)}
+  imageAlt={`${novels.series} ${novels.books[0].title}の表紙`}
+  crumbs={[{ name: '表紙', href: '/' }]}
+  here="小説"
+  jsonld={jsonld}
 >
   <header class="wrap page-head">
-    <p class="stamp dim">Novels — Amazon Kindle — {novels.books.length} books</p>
-    <h1 class="page-title jp-title n-title">{novels.series}</h1>
+    <h1 class="page-title">小説</h1>
+    <p class="n-series">{novels.series}<span class="dim">Kindle版・{novels.books.length}冊</span></p>
     <p class="page-lead">{novels.lead.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
   </header>
 
@@ -61,13 +74,13 @@ function linkify(text: string): Part[] {
             />
           </a>
           <div class="book-head">
-            <p class="stamp book-no">Book {pad(i + 1)}</p>
-            <h2 class="jp-title book-title">{b.title}</h2>
+            <p class="book-no">{i + 1}冊目</p>
+            <h2 class="book-title">{b.title}</h2>
             <p class="book-buy"><a href={b.amazon} target="_blank" rel="noopener">Amazon Kindle</a>にて販売中。</p>
           </div>
           <div class="book-text">
             {b.text.map((t) => <p>{lines(t).map((l, k) => <>{k > 0 && <br />}{l}</>)}</p>)}
-            {il && <p class="book-art"><a class="stamp" href={`/illust#${il.id}`}>Illust {pad(il.no)} — <span class="nocase">{il.artist}</span></a></p>}
+            {il && <p class="book-art"><a href={`/illust/#${il.id}`}>表紙のイラスト：{il.artist}さん</a></p>}
           </div>
         </li>
       );
@@ -77,8 +90,8 @@ function linkify(text: string): Part[] {
   <section class="radio" id="radio" aria-labelledby="radio-h">
     <div class="wrap radio-in">
       <div class="radio-head">
-        <p class="stamp dim">Radio</p>
-        <h2 id="radio-h" class="jp-title radio-title">{r.title}</h2>
+        <p class="radio-kicker">ラジオで朗読されました</p>
+        <h2 id="radio-h" class="radio-title">{r.title}</h2>
         <p class="radio-lead">{r.lead}</p>
       </div>
       <div class="radio-body">
@@ -91,9 +104,9 @@ function linkify(text: string): Part[] {
           <div class="player" data-player>
             <audio src={r.audio} preload="metadata" controls></audio>
             <div class="pl-ui" hidden>
-              <button class="pl-btn" type="button" aria-label="再生"><span class="pl-icon" aria-hidden="true"></span><span class="stamp pl-label">Play</span></button>
+              <button class="pl-btn" type="button" aria-label="再生"><span class="pl-icon" aria-hidden="true"></span><span class="pl-label">再生</span></button>
               <input class="pl-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="再生する位置" />
-              <span class="stamp pl-time"><span class="pl-now">00:00</span> / <span class="pl-all">--:--</span></span>
+              <span class="pl-time num"><span class="pl-now">00:00</span> / <span class="pl-all">--:--</span></span>
             </div>
           </div>
         </div>
@@ -103,12 +116,12 @@ function linkify(text: string): Part[] {
 </Base>
 
 <style>
-  .n-title { font-size: clamp(28px, 4.4vw, 56px); }
+  .n-series { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; line-height: 1.4; font-feature-settings: 'palt'; }
+  .n-series .dim { font-size: 14px; font-weight: 400; }
 
   /* 三冊を一列に並べる（狭い画面では一冊ずつ、表紙と題を横に） */
   .shelf {
     list-style: none;
-    margin: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0 clamp(20px, 3vw, 48px);
@@ -116,18 +129,14 @@ function linkify(text: string): Part[] {
   }
   .book { display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
   .book-cover { display: block; }
-  .book-cover img { width: 100%; aspect-ratio: 5 / 8; object-fit: cover; background: var(--shade); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .book-cover:hover img { transform: translateY(-8px); }
-  .book-head { display: grid; gap: 6px; padding-top: 22px; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
-  .book-no { color: var(--deep); }
-  .book-title { font-size: clamp(20px, 1.9vw, 26px); }
+  .book-cover img { width: 100%; aspect-ratio: 5 / 8; object-fit: cover; background: var(--paper2); transition: transform 0.3s ease; }
+  .book-cover:hover img { transform: translateY(-6px); }
+  .book-head { display: grid; gap: 4px; padding-top: 20px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+  .book-no { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .book-title { font-size: clamp(20px, 1.9vw, 26px); font-weight: 900; }
   .book-buy { font-size: 14px; }
-  .book-buy a, .radio-text a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--rule-strong); }
-  .book-buy a:hover, .radio-text a:hover { color: var(--deep); text-decoration-color: var(--deep); }
   .book-text { display: grid; gap: 1em; align-content: start; padding-top: 16px; font-size: 15px; line-height: 2; }
-  .book-art a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink2); text-decoration: none; }
-  .book-art a:hover { color: var(--deep); }
-  .nocase { text-transform: none; letter-spacing: 0.04em; }
+  .book-art a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
   @media (max-width: 899px) {
     .shelf { grid-template-columns: minmax(0, 1fr); }
     .book {
@@ -144,23 +153,24 @@ function linkify(text: string): Part[] {
   }
 
   /* ラジオ */
-  .radio { margin-top: clamp(72px, 10vw, 140px); background: var(--shade); }
-  .radio-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 6vw, 80px); }
-  .radio-head { display: grid; gap: 12px; align-content: start; }
-  .radio-title { font-size: clamp(22px, 2.4vw, 32px); }
+  .radio { margin-top: clamp(72px, 10vw, 128px); background: var(--paper2); }
+  .radio-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 6vw, 72px); }
+  .radio-head { display: grid; gap: 10px; align-content: start; }
+  .radio-kicker { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .radio-title { font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; }
   .radio-lead { font-size: 14px; line-height: 1.95; color: var(--ink2); max-width: 30em; }
   .radio-body { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 0 24px; align-items: start; }
-  .radio-img { width: 100px; height: auto; image-rendering: auto; }
+  .radio-img { width: 100px; height: auto; }
   .radio-text { display: grid; gap: 0.6em; font-size: 15px; line-height: 2; }
   .player { margin-top: 12px; }
   .player audio { width: 100%; max-width: 420px; }
-  .pl-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
-  .pl-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 4px 0 0; border: 0; background: none; cursor: pointer; }
+  .pl-ui { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-inline: 14px; background: var(--paper); border: 1px solid var(--rule2); }
+  .pl-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 4px 0 0; border: 0; background: none; cursor: pointer; font-weight: 700; font-size: 15px; }
   .pl-icon { width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent var(--ink); }
   .pl-btn[aria-pressed='true'] .pl-icon { width: 12px; height: 14px; border: 0; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); }
   .pl-label { min-width: 4.4em; text-align: left; }
-  .pl-seek { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--deep); background: none; cursor: pointer; }
-  .pl-time { color: var(--ink2); white-space: nowrap; }
+  .pl-seek { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--blue); background: none; cursor: pointer; }
+  .pl-time { color: var(--ink2); white-space: nowrap; font-size: 14px; }
   @media (max-width: 899px) {
     .radio-in { grid-template-columns: minmax(0, 1fr); }
   }
@@ -173,7 +183,7 @@ function linkify(text: string): Part[] {
 </style>
 
 <script>
-  // 抜粋の音声。JS があれば、地の色に合わせた小さな操作に替える（無ければブラウザの標準の操作のまま）
+  // 抜粋の音声。JS があれば、日本語の小さな操作に替える（無ければブラウザの標準の操作のまま）
   for (const box of document.querySelectorAll<HTMLElement>('[data-player]')) {
     const audio = box.querySelector('audio')!;
     const ui = box.querySelector<HTMLElement>('.pl-ui')!;
@@ -199,7 +209,7 @@ function linkify(text: string): Part[] {
       const playing = !audio.paused;
       btn.setAttribute('aria-pressed', String(playing));
       btn.setAttribute('aria-label', playing ? '一時停止' : '再生');
-      label.textContent = playing ? 'Pause' : 'Play';
+      label.textContent = playing ? '一時停止' : '再生';
     };
     btn.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
     seek.addEventListener('input', () => {

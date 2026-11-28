@@ -1,75 +1,76 @@
 {
-  "_": "見た目の側で決めたこと（中身は content/ のまま）。pairs は、lorienbacket さんのイラスト12枚と、それが描いている場所の写真の組。並びはイラストのギャラリーの順。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。 pairs の trip は、その場所を書いた旅行記がある旅（フランス・ギリシャ・トルコは旅行記が無いので付けていない）。",
-  "pairs": [
-    {
-      "photo": "dsc01710",
-      "illust": "lorien_mexico_txt",
-      "trip": "mexico-cuba"
-    },
-    {
-      "photo": "cimg0773",
-      "illust": "lorien_morocco",
-      "trip": "portugal-morocco-spain"
-    },
-    {
-      "photo": "dsc00510",
-      "illust": "lorien_sweden-2",
-      "trip": "benelux-scandinavia-baltic"
-    },
-    {
-      "photo": "cimg3269",
-      "illust": "lorien_france"
-    },
-    {
-      "photo": "dsc01120",
-      "illust": "lorien_chili",
-      "trip": "chili-bolivia"
-    },
-    {
-      "photo": "dsc_0229",
-      "illust": "lorien_slovenia",
-      "trip": "centraleuropa-easterneuropa"
-    },
-    {
-      "photo": "dsc00060",
-      "illust": "lorien_srilanka-4",
-      "trip": "srilanka"
-    },
-    {
-      "photo": "cimg0895",
-      "illust": "lorien_spain",
-      "trip": "portugal-morocco-spain"
-    },
-    {
-      "photo": "dsc_0066-3",
-      "illust": "lorien_croatia-4",
-      "trip": "centraleuropa-easterneuropa"
-    },
-    {
-      "photo": "cimg0900",
-      "illust": "lorien_greece"
-    },
-    {
-      "photo": "cimg1688",
-      "illust": "lorien_turkey"
-    },
-    {
-      "photo": "dsc00715",
-      "illust": "lorien_lithuania",
-      "trip": "benelux-scandinavia-baltic"
-    }
-  ],
-  "covers": {
-    "jordan": "/wp-content/uploads/2018/02/DSC_0619.jpg",
-    "uzbekistan": "/wp-content/uploads/2017/04/DSC_0767.jpg",
-    "india": "/wp-content/uploads/2015/11/DSC_0064.jpg",
-    "nepal": "/wp-content/uploads/2015/04/DSC_0069.jpg",
-    "centraleuropa-easterneuropa": "/wp-content/uploads/2014/05/DSC_0066.jpg",
-    "srilanka": "/images/livedoor/050679c8.jpg",
-    "southeastasia": "/images/livedoor/8780129f.jpg",
-    "mexico-cuba": "/images/livedoor/d54355a4.jpg",
-    "chili-bolivia": "/images/livedoor/992f0c86.jpg",
-    "benelux-scandinavia-baltic": "/images/livedoor/44db3a5e.jpg",
-    "portugal-morocco-spain": "/images/livedoor/4a69ae01.jpg"
+ "_": "見た目の側で決めたこと（中身は content/ のまま）。hero は表紙の写真（写真のギャラリーの id）。オーナーの説明に「一番お気に入りの場所」とあるテオティワカンにした（2026-11-28、オーナー「トップ絵、変えてもいいし」。旧サイトの表紙のイラストは content/pages/home.json に残してある）。pairs は、lorienbacket さんのイラスト12枚と、それが描いている場所の写真の組。並びはイラストのギャラリーの順。拡大画面の「同じ場所の写真／イラスト」に使う。pairs の trip は、その場所を書いた旅行記がある旅（フランス・ギリシャ・トルコは旅行記が無いので付けていない）。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。",
+ "hero": "dsc01710",
+ "pairs": [
+  {
+   "photo": "dsc01710",
+   "illust": "lorien_mexico_txt",
+   "trip": "mexico-cuba"
+  },
+  {
+   "photo": "cimg0773",
+   "illust": "lorien_morocco",
+   "trip": "portugal-morocco-spain"
+  },
+  {
+   "photo": "dsc00510",
+   "illust": "lorien_sweden-2",
+   "trip": "benelux-scandinavia-baltic"
+  },
+  {
+   "photo": "cimg3269",
+   "illust": "lorien_france"
+  },
+  {
+   "photo": "dsc01120",
+   "illust": "lorien_chili",
+   "trip": "chile-bolivia"
+  },
+  {
+   "photo": "dsc_0229",
+   "illust": "lorien_slovenia",
+   "trip": "central-eastern-europe"
+  },
+  {
+   "photo": "dsc00060",
+   "illust": "lorien_srilanka-4",
+   "trip": "sri-lanka"
+  },
+  {
+   "photo": "cimg0895",
+   "illust": "lorien_spain",
+   "trip": "portugal-morocco-spain"
+  },
+  {
+   "photo": "dsc_0066-3",
+   "illust": "lorien_croatia-4",
+   "trip": "central-eastern-europe"
+  },
+  {
+   "photo": "cimg0900",
+   "illust": "lorien_greece"
+  },
+  {
+   "photo": "cimg1688",
+   "illust": "lorien_turkey"
+  },
+  {
+   "photo": "dsc00715",
+   "illust": "lorien_lithuania",
+   "trip": "benelux-scandinavia-baltic"
   }
+ ],
+ "covers": {
+  "jordan": "/images/2018/02/DSC_0619.jpg",
+  "uzbekistan": "/images/2017/04/DSC_0767.jpg",
+  "india": "/images/2015/11/DSC_0064.jpg",
+  "nepal": "/images/2015/04/DSC_0069.jpg",
+  "central-eastern-europe": "/images/2014/05/DSC_0066.jpg",
+  "sri-lanka": "/images/livedoor/050679c8.jpg",
+  "southeast-asia": "/images/livedoor/8780129f.jpg",
+  "mexico-cuba": "/images/livedoor/d54355a4.jpg",
+  "chile-bolivia": "/images/livedoor/992f0c86.jpg",
+  "benelux-scandinavia-baltic": "/images/livedoor/44db3a5e.jpg",
+  "portugal-morocco-spain": "/images/livedoor/4a69ae01.jpg"
+ }
 }

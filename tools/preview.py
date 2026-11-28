@@ -3,6 +3,7 @@
 使い方: `npm run build` のあと `python3 tools/preview.py <出力先のフォルダ> [旅 ...]`（旅は URL の名前。jordan など）
   <フォルダ>/index.html   … 表紙（置き場所の側が <html> や <head> を足すので、中身だけ）
   <フォルダ>/<頁>.html     … ほかの頁（一枚ずつ完全な HTML。旅は travel/<旅>.html、記事は travel/<旅>/<n>.html）
+                             サイトは /travel/<旅>/ のフォルダの形だが、置き場所がフォルダの index.html を開くとは限らないので、ファイルの形に直す
   <フォルダ>/img/…         … 使う画像だけ。縮小版を一つずつ（srcset は外す。置き場所のファイル数に上限があるため）
   （置き場所は「_」で始まる名前を使えないので、_img/ は img/、CSS は css/ に置く）
   <フォルダ>/files.json    … 置き場所に渡すファイルの一覧（表紙は含めない）
@@ -17,19 +18,19 @@ import glob, json, os, re, shutil, sys
 out = sys.argv[1]
 keep = set(sys.argv[2:])
 DIST = 'dist'
-FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">'
+FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">'
 RENAME = {}  # 元の道 → 見本での道
 
 pages = ['index', 'travel', 'photo', 'illust', 'novels', 'about']
-journeys = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{DIST}/travel/*.html'))
+journeys = sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(f'{DIST}/travel/*/index.html'))
 pages += [f'travel/{t}' for t in journeys]  # 旅の頁は全部入れる
 for t in journeys:
     if keep and t not in keep:
         continue
-    ns = sorted(int(os.path.basename(f)[:-5]) for f in glob.glob(f'{DIST}/travel/{t}/*.html'))
+    ns = sorted(int(os.path.basename(os.path.dirname(f))) for f in glob.glob(f'{DIST}/travel/{t}/*/index.html'))
     pages += [f'travel/{t}/{n}' for n in ns]
 included = set(pages)
-kept_names = [re.search(r'<h1[^>]*>([^<]+)', open(f'{DIST}/travel/{t}.html', encoding='utf-8').read()).group(1).strip() for t in journeys if t in keep]
+kept_names = [re.search(r'<h1[^>]*>([^<]+)', open(f'{DIST}/travel/{t}/index.html', encoding='utf-8').read()).group(1).strip() for t in journeys if t in keep]
 files = set()  # 写す静的ファイル（dist からの道）
 
 
@@ -42,11 +43,12 @@ def to_rel(url, depth):
     up = '../' * depth
     if path == '/':
         return up + 'index.html' + frag
-    p = path.lstrip('/')
-    if p in included:
+    p = path.strip('/')
+    if path.endswith('/') and p in included:
         return up + p + '.html' + frag
-    if re.fullmatch(r'travel/[^/]+/\d+', p):
+    if path.endswith('/') and re.fullmatch(r'travel/[^/]+/\d+', p):
         return up + 'sample.html'
+    p = path.lstrip('/')
     if os.path.isfile(os.path.join(DIST, p)):
         name = RENAME.get(p, re.sub(r'^_img/', 'img/', p))
         if not re.fullmatch(r'[A-Za-z0-9._/\-]+', name):
@@ -99,7 +101,7 @@ def css_of(head):
 os.makedirs(out, exist_ok=True)
 names = []
 for page in pages + ['sample']:
-    src = os.path.join(DIST, ('404' if page == 'sample' else page) + '.html')
+    src = os.path.join(DIST, '404.html' if page == 'sample' else 'index.html' if page == 'index' else os.path.join(page, 'index.html'))
     h = open(src, encoding='utf-8').read()
     depth = page.count('/')
     head = re.search(r'<head>(.*?)</head>', h, re.S).group(1)
@@ -108,19 +110,18 @@ for page in pages + ['sample']:
     head_js = ''.join(re.findall(r'<script(?: is:inline)?>(.*?)</script>', head, re.S))
     body = re.search(r'<body[^>]*>(.*)</body>', h, re.S).group(1)
     if page == 'sample':
-        title = "Not in this sample – There's something about Metem"
-        body = body.replace('<p class="stamp dim">404</p>', '<p class="stamp dim">Sample</p>')
-        body = body.replace('Not Found</h1>', 'Not in this sample</h1>')
-        n_posts = len(glob.glob(f'{DIST}/travel/*/*.html'))
-        body = body.replace('この頁は見つかりませんでした。', f'この見本に入れた旅行記は、{"と".join(kept_names)}の記事だけです（見本の置き場所のファイル数に上限があるため）。本番では {n_posts} 本すべてを読めます。')
+        title = "見本に入っていないページ｜There's something about Metem"
+        assert 'ページが見つかりません</h1>' in body and 'お探しのページは見つかりませんでした。下のどれかから辿ってみてください。' in body
+        body = body.replace('ページが見つかりません</h1>', '見本に入っていない記事です</h1>')
+        n_posts = len(glob.glob(f'{DIST}/travel/*/*/index.html'))
+        body = body.replace('お探しのページは見つかりませんでした。下のどれかから辿ってみてください。', f'この見本に入れた旅行記は、{"と".join(kept_names)}の記事だけです（見本の置き場所のファイル数に上限があるため）。本番では{n_posts}本すべてを読めます。')
     body = fix_body(body, depth)
     css = css_of(head)
     if page == 'index':
-        style = re.search(r'style="([^"]*)"', html_attrs).group(1)
         doc = (
             f'<title>tsam.jp 新サイト 見本</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n{FONTS}\n'
             f'<style>{css}</style>\n'
-            f'<script>document.documentElement.lang="ja";document.documentElement.setAttribute("style",{json.dumps(style)});{head_js}</script>\n'
+            f'<script>document.documentElement.lang="ja";{head_js}</script>\n'
             f'{body}'
         )
         open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
