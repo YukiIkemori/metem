@@ -36,6 +36,19 @@
 - 旅の `description`・`places`：旅の目次の頁の説明。旅の記事のどれかに出てくる事実だけ
 - 新しく記事を足したら、この二つも書いて `python3 tools/check_seo.py`
 
+## 検証
+
+```bash
+npm ci && npm run build && npx astro preview   # http://localhost:4321/
+node tools/verify.cjs                          # 立てたまま。全171頁、2分半。問題があれば終了コード 1
+node tools/verify.cjs /about/                  # 一頁だけ
+URL=https://tsam.jp node tools/verify.cjs      # 見本や本番を測る
+python3 tools/check_seo.py                     # 説明文と地名
+```
+
+画像の縮小版（`public/_img`）は git に入れていない。`npm run build` の最初の段（`tools/images.mjs`、sharp）が毎回作る。
+出し方は `docs/deploy.md`。
+
 ## メール
 
 tsam.jp はメールの名前そのもの（MX・Gmail の送信サーバー）。**DNS を触る前に `docs/cutover.md` を読むこと。**

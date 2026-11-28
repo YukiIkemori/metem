@@ -26,7 +26,7 @@ SPF は IP を直に書いているので、A を動かしても影響しない�
 各段は、確かめてから次へ進む。戻し方は各段に書いた。
 
 0. **TTL を下げる**：A・MX を 300 に（一時間待つ）。戻し方：3600 に戻すだけ
-1. **見本を出す**：Firebase に新しいサイト（例 `tsam-jp`）を作り、`*.web.app` の見本で全頁を検査。DNS は触らない
+1. **見本を出す**：Firebase に新しいサイト（例 `tsam-jp`）を作り、`*.web.app` の見本で全頁を検査（`URL=<見本の URL> node tools/verify.cjs`）。DNS は触らない
 2. **受信を mail.tsam.jp に移す**：A `mail.tsam.jp` = 160.16.226.77 を足す → MX を `10 mail.tsam.jp.` に書き換え → 外から yuki@tsam.jp に送って届くのを確かめる。
    戻し方：MX を `10 tsam.jp.` に戻す。
    （さくらの受信側は、届いた宛先のドメインで受けるので、MX の名前が変わっても設定は要らない。tsam.co.jp で 2026-11-26 に同じことをして届いている）
@@ -39,6 +39,7 @@ SPF は IP を直に書いているので、A を動かしても影響しない�
    戻し方：送信サーバーを `tsam.jp` に戻す（A を戻すまでは効かない点に注意）
 4. **サイトを切り替える**：A `tsam.jp` を Firebase へ。Firebase に tsam.jp と www.tsam.jp を足し、証明書が出るのを待つ。
    Firebase が証明書を出し終えたら、さくらの証明書の更新を止めないよう、`/.well-known/acme-challenge/:token` を `http://mail.tsam.co.jp/…` へ 302 する保険を firebase.json に入れる（先に入れると Firebase 自身の確かめとぶつかるおそれがあるので、後から）。
+   古い DNS の記憶が消えてから `URL=https://tsam.jp node tools/verify.cjs`。
    戻し方：A を 160.16.226.77 に戻す（TTL 300 なら 5 分）。さくらの WordPress は止めない
 5. **落ち着いたら**：TTL を 3600 に戻す。Search Console に sitemap を送る
 
