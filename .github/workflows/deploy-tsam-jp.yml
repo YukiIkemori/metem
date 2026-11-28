@@ -1,9 +1,9 @@
 name: Deploy tsam.jp to Firebase Hosting
 
-# main から tsam.jp（Firebase のサイト tsam-jp。プロジェクト my-retro-bbs）へ出す。
+# main から tsam.jp（Firebase のプロジェクト tsam-jp、サイト tsam-jp。無料の Spark）へ出す。
 #   ・Google への名乗り方は tsam.co.jp と同じ、長く生きる鍵を置かない形（Workload Identity Federation）。
 #     Google の側は「このリポジトリの main の、このファイル」だけを通す。**このファイルの名前を変えない**
-#   ・同じプロジェクトに off-notes と tsam.co.jp のサイトもある。出す先は --only で tsam-jp だけに絞っている。**--only を外さない**
+#   ・tsam.jp だけの専用プロジェクト（Dots の提案。my-retro-bbs の Hosting 管理者はプロジェクト全体に届き、--only は権限の境界にならないため）
 #   ・手で流すときだけ走る（Actions の画面か API の workflow_dispatch）。手順は docs/deploy.md
 on:
   workflow_dispatch:
@@ -23,11 +23,11 @@ permissions:
   id-token: write # Google に見せる短い証明を、GitHub に出してもらうため
 
 env:
-  # どちらも秘密の値ではない。Google の側ができたら Dots から受け取って入れる（docs/deploy.md）
-  WIF_PROVIDER: ''
-  DEPLOY_SA: ''
+  # どちらも秘密の値ではない（Google の側で、このリポジトリの main のこのファイルからしか使えないように絞ってある。Dots 2026-11-28）
+  WIF_PROVIDER: projects/401201016622/locations/global/workloadIdentityPools/tsam-jp-github/providers/github
+  DEPLOY_SA: tsam-jp-github-deploy@tsam-jp.iam.gserviceaccount.com
   FIREBASE_TOOLS: '15.9.1' # tsam.co.jp と同じ版。上げるときは見本（preview）で一度確かめる
-  PROJECT: my-retro-bbs
+  PROJECT: tsam-jp
   SITE: tsam-jp
 
 jobs:

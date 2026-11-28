@@ -1,6 +1,7 @@
 # デプロイ（GitHub Actions から Firebase Hosting へ）
 
-tsam.co.jp と同じ形（`YukiIkemori/tsam` の `docs/deploy.md`）。Firebase のプロジェクトは `my-retro-bbs`、サイトは `tsam-jp`。
+tsam.co.jp と同じ形（`YukiIkemori/tsam` の `docs/deploy.md`）。Firebase のプロジェクトは **tsam.jp 専用の `tsam-jp`**（無料の Spark、既定の URL は tsam-jp.web.app）、サイトも `tsam-jp`。
+my-retro-bbs（off-notes・tsam.co.jp）とは分けた。Hosting 管理者の役割はプロジェクト全体に届き、`--only` は権限の境界にならないため（Dots 2026-11-28）。
 
 ## 出し方
 
@@ -11,10 +12,14 @@ tsam.co.jp と同じ形（`YukiIkemori/tsam` の `docs/deploy.md`）。Firebase 
 
 ## Google への名乗り方（鍵を置かない）
 
-Workload Identity Federation。Google の側は Dots が作る（2026-11-28 に依頼）。値は秘密ではないので、ワークフローの `env` に直に書く。
+Workload Identity Federation。Google の側は Dots が 2026-11-28 に作った。値は秘密ではないので、ワークフローの `env` に直に書いてある。
+
+- プロバイダ：`projects/401201016622/locations/global/workloadIdentityPools/tsam-jp-github/providers/github`
+- サービスアカウント：`tsam-jp-github-deploy@tsam-jp.iam.gserviceaccount.com`（Hosting 管理者。JSON の鍵は無い）
+- 通る条件：このリポジトリ（ID 1475009612）の main の `deploy-tsam-jp.yml` からの workflow_dispatch だけ
 
 - **ワークフローのファイルの名前を変えない。**Google の側が名前で絞る
-- **`--only hosting:tsam-jp` を外さない。**同じプロジェクトに off-notes と tsam.co.jp のサイトがある
+- `--only hosting:tsam-jp` は念のため残してある
 
 ## firebase.json
 
