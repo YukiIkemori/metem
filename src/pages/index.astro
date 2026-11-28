@@ -5,7 +5,7 @@
 // 帯ごとに地の色と組み方を替える。どの帯も、上に小さな日本語の札（イラスト・旅行記…）を置いて、何の区切りかが一目で分かるようにする。
 import Base from '../layouts/Base.astro';
 import {
-  SITE, home, photos, illusts, artists, trips, posts, novels, about, firstYear, lastYear,
+  SITE, home, illusts, artists, trips, posts, novels, about, firstYear, lastYear,
   wall, duo, showcase, og, srcset, variant, dot, year, jpRange,
 } from '../lib/site';
 
@@ -13,7 +13,6 @@ const doors = [
   { href: '/illust/', name: 'イラスト', n: `${illusts.length}枚・${artists.length}人`, main: true },
   { href: '/travel/', name: '旅行記', n: `${trips.length}の旅・${posts.length}本` },
   { href: '/novels/', name: '小説', n: `Kindle版・${novels.books.length}冊` },
-  { href: '/photo/', name: '写真', n: `${photos.length}枚` },
 ];
 // 壁の列の動く速さ（スクロールに合わせて、列ごとに違う速さで上下する。時間では動かさない）
 const SPEED = [0.22, -0.07, 0.34, 0.12];
@@ -24,7 +23,7 @@ const series = (() => {
   const k = novels.series.indexOf('行く');
   return k > 0 ? [novels.series.slice(0, k + 2), novels.series.slice(k + 2)] : [novels.series];
 })();
-const description = `ユウキとメテムの旅の記録。漫画家の九井諒子さんほか${artists.length}人が描いたメテムのイラスト${illusts.length}枚と、${firstYear}〜${lastYear}年のヨルダン、ウズベキスタン、インド、ネパール、中欧・東欧など${trips.length}の旅の旅行記${posts.length}本。旅先の写真${photos.length}枚、小説${novels.books.length}冊も。`;
+const description = `ユウキとメテムの旅の記録。漫画家の九井諒子さんほか${artists.length}人が描いたメテムのイラスト${illusts.length}枚と、${firstYear}〜${lastYear}年のヨルダン、ウズベキスタン、インド、ネパール、中欧・東欧など${trips.length}の旅の旅行記${posts.length}本。小説${novels.books.length}冊も。`;
 const jsonld = [
   {
     '@context': 'https://schema.org',
@@ -246,28 +245,6 @@ const jsonld = [
     </div>
   </section>
 
-  <!-- 写真 -->
-  <section class="snaps" aria-labelledby="photo-h">
-    <div class="wrap">
-      <div class="sh-row">
-        <div class="sh">
-          <p class="label">写真</p>
-          <h2 id="photo-h" class="sh-title"><a href="/photo/">旅先の写真</a></h2>
-          <p class="sh-lead">{photos.length}枚。押すと大きく見られて、一枚ずつに一言が添えてあります。</p>
-        </div>
-        <a class="more" href="/photo/">写真を全部見る</a>
-      </div>
-      <ul class="jg snap-row">
-        {photos.slice(0, 9).map((it, i) => (
-          <li style={`--ar:${(it.width / it.height).toFixed(4)}`} class:list={{ late: i >= 6 }}>
-            <a href={`/photo/#${it.id}`}>
-              <img src={variant(it.src, 600)} srcset={srcset(it)} sizes="(min-width: 900px) 320px, 45vw" width={it.width} height={it.height} alt={it.alt} loading="lazy" decoding="async" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
   <script>
     // 壁の列を、スクロールに合わせて列ごとに違う速さで動かす（時間では動かさない。指や矢印にも反応しない）。
     // 動きを減らす設定の人には動かさない。壁が画面から出たら計算をやめる。
@@ -544,9 +521,5 @@ const jsonld = [
     .covers { order: -1; padding-top: 12px; }
   }
 
-  /* ---- 写真 ---- */
-  .snaps { padding-top: clamp(72px, 10vw, 128px); }
-  @media (min-width: 900px) { .snap-row { --rh: 200px; } }
-  @media (max-width: 899px) { .snap-row .late { display: none; } }
 </style>
 

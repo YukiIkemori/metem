@@ -4,19 +4,13 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Viewer, { type ViewItem } from '../components/Viewer.astro';
-import { SITE, illusts, photoById, artists, variant } from '../lib/site';
+import { SITE, illusts, artists, variant } from '../lib/site';
 
-const items: ViewItem[] = illusts.map((p) => {
-  const ph = p.pair ? photoById.get(p.pair) : undefined;
-  return {
-    ...p,
-    kicker: `${p.artist}さん（${p.artistRole}）`,
-    text: p.caption,
-    pair: ph
-      ? { ...ph, kicker: '描かれた場所の写真', text: ph.caption, label: '描かれた場所の写真', back: 'イラストに戻る' }
-      : undefined,
-  };
-});
+const items: ViewItem[] = illusts.map((p) => ({
+  ...p,
+  kicker: `${p.artist}さん（${p.artistRole}）`,
+  text: p.caption,
+}));
 const description = `メテムのイラスト${illusts.length}枚。漫画家の九井諒子さん、台湾のForiさん、lorienbacketさんほか${artists.length}人の方に描いていただいた絵を、描いた方ごとに絞り込んで見られます。`;
 const jsonld = [
   {

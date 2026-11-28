@@ -7,7 +7,7 @@ interface Props {
   title: string; // <title> そのもの
   description: string;
   path: string; // 正規の URL の道（/travel/jordan/8/ など。末尾スラッシュつき）
-  current?: 'travel' | 'photo' | 'illust' | 'novels' | 'about';
+  current?: 'travel' | 'illust' | 'novels' | 'about';
   image?: string; // SNS 用の画像（/_img/1200/… など）
   imageAlt?: string;
   type?: 'website' | 'article';
@@ -29,7 +29,6 @@ const nav = [
   { key: 'illust', href: '/illust/', label: 'イラスト' },
   { key: 'travel', href: '/travel/', label: '旅行記' },
   { key: 'novels', href: '/novels/', label: '小説' },
-  { key: 'photo', href: '/photo/', label: '写真' },
   { key: 'about', href: '/about/', label: 'プロフィール' },
 ];
 // 英語の名前は「There's something／about Metem」で折る（狭い画面で二行に積むとき、変な所で折れないように）

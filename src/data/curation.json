@@ -1,5 +1,5 @@
 {
- "_": "見た目の側で決めたこと（中身は content/ のまま）。2026-11-28 の三稿目（オーナー「写真よりもイラストを前面に押し出したい」「構成も色味もシンプルすぎる」）で、表紙の主役を写真からイラストに替えた。wall は表紙の一番上に掛ける絵（四列に分けて掛ける。狭い画面では最初の三列だけ）。duo は二人の紹介に添える絵（ユウキとメテムが二人とも描かれている一枚）。showcase は「38人が描いた、メテム」に大きく出す絵（一枚目が一番大きい）。表紙の中で同じ絵が二度出ないように分けてある。tripArt は、旅の表紙に使う lorienbacket さんの絵（その旅で行った場所を描いた一枚。絵の無い旅は covers の写真）。og は SNS で共有されたときの既定の絵。pairs は、lorienbacket さんのイラスト12枚と、それが描いている場所の写真の組。並びはイラストのギャラリーの順。拡大画面の「同じ場所の写真／イラスト」に使う。pairs の trip は、その場所を書いた旅行記がある旅（フランス・ギリシャ・トルコは旅行記が無いので付けていない）。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。",
+ "_": "見た目の側で決めたこと（中身は content/ のまま）。2026-11-28 の三稿目（オーナー「写真よりもイラストを前面に押し出したい」「構成も色味もシンプルすぎる」）で、表紙の主役を写真からイラストに替えた。wall は表紙の一番上に掛ける絵（四列に分けて掛ける。狭い画面では最初の三列だけ）。duo は二人の紹介に添える絵（ユウキとメテムが二人とも描かれている一枚。2026-11-28 にオーナーの指定で Fori さんの絵に）。showcase は「38人が描いた、メテム」に大きく出す絵（一枚目が一番大きい）。表紙の中で同じ絵が二度出ないように分けてある。tripArt は、旅の表紙に使う lorienbacket さんの絵（その旅で行った場所を描いた一枚。絵の無い旅は covers の写真）。og は SNS で共有されたときの既定の絵。covers は旅ごとの表紙に使う写真（その旅の記事に載っている写真から選んだ）。",
  "wall": [
   [
    "yoshioka_a",
@@ -35,7 +35,7 @@
    "seto_01"
   ]
  ],
- "duo": "shiori_02_a",
+ "duo": "fori_01",
  "showcase": [
   "romiy",
   "matazo_02",
@@ -45,7 +45,7 @@
   "34781962",
   "lorien",
   "metem_hasya_02",
-  "fori_01",
+  "shiori_02_a",
   "denq"
  ],
  "tripArt": {
@@ -57,65 +57,6 @@
   "portugal-morocco-spain": "lorien_spain"
  },
  "og": "romiy",
- "pairs": [
-  {
-   "photo": "dsc01710",
-   "illust": "lorien_mexico_txt",
-   "trip": "mexico-cuba"
-  },
-  {
-   "photo": "cimg0773",
-   "illust": "lorien_morocco",
-   "trip": "portugal-morocco-spain"
-  },
-  {
-   "photo": "dsc00510",
-   "illust": "lorien_sweden-2",
-   "trip": "benelux-scandinavia-baltic"
-  },
-  {
-   "photo": "cimg3269",
-   "illust": "lorien_france"
-  },
-  {
-   "photo": "dsc01120",
-   "illust": "lorien_chili",
-   "trip": "chile-bolivia"
-  },
-  {
-   "photo": "dsc_0229",
-   "illust": "lorien_slovenia",
-   "trip": "central-eastern-europe"
-  },
-  {
-   "photo": "dsc00060",
-   "illust": "lorien_srilanka-4",
-   "trip": "sri-lanka"
-  },
-  {
-   "photo": "cimg0895",
-   "illust": "lorien_spain",
-   "trip": "portugal-morocco-spain"
-  },
-  {
-   "photo": "dsc_0066-3",
-   "illust": "lorien_croatia-4",
-   "trip": "central-eastern-europe"
-  },
-  {
-   "photo": "cimg0900",
-   "illust": "lorien_greece"
-  },
-  {
-   "photo": "cimg1688",
-   "illust": "lorien_turkey"
-  },
-  {
-   "photo": "dsc00715",
-   "illust": "lorien_lithuania",
-   "trip": "benelux-scandinavia-baltic"
-  }
- ],
  "covers": {
   "jordan": "/images/2018/02/DSC_0619.jpg",
   "uzbekistan": "/images/2017/04/DSC_0767.jpg",

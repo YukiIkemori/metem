@@ -8,7 +8,7 @@ export function GET() {
     `<url><loc>${new URL(p, SITE.url).href}</loc>${lastmod ? `<lastmod>${lastmod.slice(0, 10)}</lastmod>` : ''}</url>`;
   const latest = (xs: string[]) => xs.sort().at(-1);
   const body = [
-    ...['/', '/travel/', '/photo/', '/illust/', '/novels/', '/about/'].map((p) => u(p)),
+    ...['/', '/travel/', '/illust/', '/novels/', '/about/'].map((p) => u(p)),
     ...trips.map((t) => u(t.url, latest(t.posts.map((p) => p.modified)))),
     ...posts.map((p) => u(p.path, p.modified)),
   ].join('\n');

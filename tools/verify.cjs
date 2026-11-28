@@ -39,7 +39,7 @@ const fileOf = (href) => {
 // 代表：表紙・旅行記・旅・記事・イラスト・写真・小説・プロフィール・404
 const firstTrip = pages.find((p) => /^\/travel\/[^/]+\/$/.test(p));
 const firstPost = pages.find((p) => /^\/travel\/[^/]+\/\d+\/$/.test(p));
-const sample = new Set(['/', '/travel/', firstTrip, firstPost, '/illust/', '/photo/', '/novels/', '/about/', '/404.html']);
+const sample = new Set(['/', '/travel/', firstTrip, firstPost, '/illust/', '/novels/', '/about/', '/404.html']);
 
 const problems = [];
 const bad = (where, msg) => problems.push(`${where}  ${msg}`);

@@ -8,7 +8,7 @@
 |---|---|
 | `content/posts/<番号>.html` | 旅行記 153 本（2010〜2018）。頭の欄は `title`・`description`・`places`・`date`・`modified`・`trip`（旅の slug）・`no`（旅の中で何本目か）・`path`（URL）。本文は旧サイトの HTML から飾りを外したもの。**文章には触れていない**（旧サイトの本文と文字単位で一致を確認済み） |
 | `content/trips.json` | 旅 11 本（旧サイトのカテゴリ）。slug・名前・記事数・最初と最後の日付・`description`・`places`。新しい旅が上 |
-| `content/gallery/photo.json` / `illust.json` | 写真 52 枚・イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/photo/#dsc01710`）にも使う。`alt` は説明から絵の中身だけを抜いたもの。イラストには `artist`・`artistRole` |
+| `content/gallery/illust.json` | イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/illust/#uo_main07`）にも使う。写真のギャラリー（52枚）は 2026-11-28 にオーナーの指示で画像ごと消した（「写真コンテンツ、不要だからまるっと消して」）。`alt` は説明から絵の中身だけを抜いたもの。イラストには `artist`・`artistRole` |
 | `content/pages/home.json` | 表紙のお知らせ（2件）。表紙に並べる絵は見た目の側が選ぶ（`src/data/curation.json`） |
 | `content/pages/about.json` | About（ユウキ・メテム・連絡先 yuki@tsam.jp） |
 | `content/pages/novels.json` | Kindle の3冊と、ラジオ朗読（mp3 の抜粋つき） |
@@ -24,7 +24,7 @@
 旧サイトの URL には合わせない（オーナー 2026-11-28「SEOとかアクセスなんて元からなかったから、旧URLとか気にしなくていい」）。転送も置かない。
 
 - `/` 表紙、`/travel/<旅>/` 旅の目次、`/travel/<旅>/<no>/` 記事
-- `/photo/`、`/illust/`（一枚ごとの飛び先は `#<id>`）、`/novels/`、`/about/`
+- `/illust/`（一枚ごとの飛び先は `#<id>`）、`/novels/`、`/about/`
 - 作らないもの：コメント（10件。オーナー 2026-11-28）、検索
 
 ## 検索と AI の要約のための欄（オーナー 2026-11-28「SEO/AIOを徹底的に意識した作りにしてね」）

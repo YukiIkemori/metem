@@ -181,24 +181,9 @@ export const dayOf = (post: Post) => {
 type GalleryRaw = Img & { id: string; caption: string; alt: string; artist?: string; artistRole?: string };
 export type GalleryItem = GalleryRaw & { no: number; pair?: string };
 
-const pairs: { photo: string; illust: string; trip?: string }[] = curation.pairs;
-const photoPair = new Map(pairs.map((p) => [p.photo, p.illust]));
-const illustPair = new Map(pairs.map((p) => [p.illust, p.photo]));
-
-const gallery = (kind: 'photo' | 'illust'): GalleryItem[] =>
-  (json(`content/gallery/${kind}.json`) as GalleryRaw[]).map((it, i) => ({
-    ...it,
-    no: i + 1,
-    pair: (kind === 'photo' ? photoPair : illustPair).get(it.id),
-  }));
-
-export const photos = gallery('photo');
-export const illusts = gallery('illust');
-export const photoById = new Map(photos.map((p) => [p.id, p]));
+// 写真のギャラリーは 2026-11-28 にオーナーの指示で外した（「写真コンテンツ、不要だからまるっと消して」）。イラストだけ
+export const illusts: GalleryItem[] = (json('content/gallery/illust.json') as GalleryRaw[]).map((it, i) => ({ ...it, no: i + 1 }));
 export const illustById = new Map(illusts.map((p) => [p.id, p]));
-for (const p of pairs) {
-  if (!photoById.has(p.photo) || !illustById.has(p.illust)) throw new Error('組の id が無い: ' + JSON.stringify(p));
-}
 
 /** 描いた方（最初に出てくる順）と枚数 */
 export const artists = (() => {
