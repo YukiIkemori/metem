@@ -63,5 +63,10 @@ SPF は IP を直に書いているので、A を動かしても影響しない�
 
 ## 経過
 
+- 2026-11-28 14:53 JST：**www.tsam.jp を公開**（Dots が main 7da728e を live、run 46113821322）。本番の全171頁を verify.cjs で検査して問題 0（Claude）。
+  www.tsam.jp は CNAME → tsam-jp.web.app。apex の tsam.jp は旧さくらのまま、**トップだけ www へ 302**（Dots が旧サーバーの Web 設定に入れた。メール・DNS・証明書は触っていない）。
+  ユーザーはカードで「両方とも新しいサイトに」を選んだが、Gmail の ikemori@tsam.co.jp を wp.tsam.co.jp:465 で保存すると認証で拒まれた（パスワード不明）。
+  **apex の A・MX・Gmail を動かすのは、そのパスワードが分かってから**（上の手順 2〜4）。ACME の 302 は Dots の指示で入れていない
+
 - 2026-11-28 11:30 JST：ユーザーが引っ越しを依頼。firebase.json とワークフロー（`deploy-tsam-jp.yml`）を足した。
   Firebase のサイト `tsam-jp` と GitHub からの名乗り口を Dots に依頼。ブラウザの使用と Gmail のパスワードの有無をユーザーに確認中
