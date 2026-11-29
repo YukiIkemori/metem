@@ -9,9 +9,9 @@
 | `content/posts/<番号>.html` | 旅行記 153 本（2010〜2018）。頭の欄は `title`・`description`・`places`・`date`・`modified`・`trip`（旅の slug）・`no`（旅の中で何本目か）・`path`（URL）。本文は旧サイトの HTML から飾りを外したもの。**文章には触れていない**（旧サイトの本文と文字単位で一致を確認済み） |
 | `content/trips.json` | 旅 11 本（旧サイトのカテゴリ）。slug・名前・記事数・最初と最後の日付・`description`・`places`。新しい旅が上 |
 | `content/gallery/illust.json` | イラスト 74 枚。並びと説明は旧サイトのまま。`id` は旧サイトの単独ページの名前で、頁の中の飛び先（`/illust/#uo_main07`）にも使う。写真のギャラリー（52枚）は 2026-11-28 にオーナーの指示で画像ごと消した（「写真コンテンツ、不要だからまるっと消して」）。`alt` は説明から絵の中身だけを抜いたもの。イラストには `artist`・`artistRole` |
-| `content/pages/home.json` | 表紙のお知らせ（2件）。表紙に並べる絵は見た目の側が選ぶ（`src/data/curation.json`） |
+| `content/pages/home.json` | 表紙のお知らせ。表紙に並べる絵は見た目の側が選ぶ（`src/data/curation.json`） |
 | `content/pages/about.json` | About（ユウキ・メテム・連絡先 yuki@tsam.jp） |
-| `content/pages/novels.json` | Kindle の3冊と、ラジオ朗読（mp3 の抜粋つき） |
+| `content/pages/novels.json` | Kindle の3冊（ラジオ朗読の紹介は 2026-11-28 にオーナーの指示で外した） |
 | `public/images/<年>/<月>/…` | 画像。長辺 2000px まで、Exif（撮影地など）は落とした |
 | `public/images/livedoor/…` | 昔の livedoor ブログから直に読んでいた 58 枚を取り込んだもの |
 | `raw/` | 2026-11-27 に WordPress の REST から取った写し（移し替えの元） |
@@ -40,7 +40,7 @@
 
 ```bash
 npm ci && npm run build && npx astro preview   # http://localhost:4321/
-node tools/verify.cjs                          # 立てたまま。全171頁、2分半。問題があれば終了コード 1
+node tools/verify.cjs                          # 立てたまま。全170頁、2分半。問題があれば終了コード 1
 node tools/verify.cjs /about/                  # 一頁だけ
 URL=https://www.tsam.jp node tools/verify.cjs      # 見本や本番を測る
 python3 tools/check_seo.py                     # 説明文と地名
