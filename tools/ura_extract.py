@@ -14,6 +14,8 @@ import sys
 from html.parser import HTMLParser
 
 src, posts_dir, out = sys.argv[1:4]
+# 載せないまとまり。2026-12-15 オーナー「その他と未分類は削除していいや。データ毎消していい」
+EXCLUDE = {'その他', '未分類'}
 public = {f[:-5] for f in os.listdir(posts_dir) if f.endswith('.html')}
 
 BLOCK = {'p', 'div', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote'}
@@ -128,7 +130,7 @@ for m in re.finditer(r'<h2>(.*?)（[^）]*）</h2>|<li><a href="p/(\d+)\.html">'
     body = re.search(r'<p class="d">.*?</p>\s*<div>(.*)</div>\s*<nav>', s, re.S).group(1)
     cur['posts'].append({'id': pid, 'title': title, 'date': date, 'html': clean(body)})
 
-groups = [g for g in groups if g['posts']]
+groups = [g for g in groups if g['posts'] and g['name'] not in EXCLUDE]
 for g in groups:
     g['posts'].sort(key=lambda p: (p['date'], int(p['id'])))
 groups.sort(key=lambda g: g['posts'][0]['date'])
