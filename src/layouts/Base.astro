@@ -17,12 +17,13 @@ interface Props {
   here?: string; // パンくずの最後（この頁）の名前
   jsonld?: object[]; // この頁の構造化データ（パンくずは crumbs から足す）
   noindex?: boolean;
+  hidden?: boolean; // 裏の旅行記（/travel2/）。検索に出さず、リンクも辿らせない
   tone?: 'paper' | 'night'; // 頁の地。イラストの頁は夜（絵が映える暗い地）
   flush?: boolean; // 頁の終わりが色の帯で、地（フッター）との間を空けないとき
 }
 const {
   title, description, path, current, image, imageAlt, type = 'website', published, modified,
-  crumbs, here, jsonld = [], noindex = false, tone = 'paper', flush = false,
+  crumbs, here, jsonld = [], noindex = false, hidden = false, tone = 'paper', flush = false,
 } = Astro.props;
 // 並びは表紙の節の順（プロフィール→イラスト→旅行記→小説）。オーナー 2026-11-28「フッターのコンテンツ順もおかしい」
 const nav = [
@@ -62,7 +63,7 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="robots" content={hidden ? 'noindex, nofollow, noarchive' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="theme-color" content="#16172b" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="ja_JP" />
