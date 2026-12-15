@@ -39,6 +39,9 @@ const fileOf = (href) => {
 // 代表：表紙・旅行記・旅・記事・イラスト・写真・小説・プロフィール・404
 const firstTrip = pages.find((p) => /^\/travel\/[^/]+\/$/.test(p));
 const firstPost = pages.find((p) => /^\/travel\/[^/]+\/\d+\/$/.test(p));
+// 裏の記事（URL を知っている人だけが読める頁。public/k/、tools/ura_pack.mjs）。わざと noindex で sitemap にも載せないので、
+// 検索向けの検査はしない（表示の検査はする。鍵の無い URL で開くので「開けません」の頁を測る）
+const PRIVATE = new Set(['/k/']);
 const sample = new Set(['/', '/travel/', firstTrip, firstPost, '/illust/', '/novels/', '/about/', '/404.html']);
 
 const problems = [];
@@ -83,6 +86,11 @@ for (const u of pages) {
   };
   const title = text((s.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
   const robots = meta('robots') || '';
+  if (PRIVATE.has(u)) {
+    if (!/<meta name="robots" content="noindex, nofollow/.test(s)) bad(u, '裏の頁が noindex, nofollow でない');
+    if (!/<meta name="referrer" content="no-referrer"/.test(s)) bad(u, '裏の頁に referrer の止めが無い');
+    continue;
+  }
   if (is404) {
     if (!robots.startsWith('noindex')) bad(u, '404 が noindex でない');
     continue;
@@ -114,7 +122,8 @@ for (const u of pages) {
 }
 const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
 const locs = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
-for (const u of pages) if (u !== '/404.html' && !locs.has(ORIGIN + u)) bad('sitemap.xml', `載っていない頁 ${u}`);
+for (const l of locs) if ([...PRIVATE].some((u) => l.startsWith(ORIGIN + u))) bad('sitemap.xml', `裏の頁が載っている ${l}`);
+for (const u of pages) if (u !== '/404.html' && !PRIVATE.has(u) && !locs.has(ORIGIN + u)) bad('sitemap.xml', `載っていない頁 ${u}`);
 for (const l of locs) if (!l.startsWith(ORIGIN + '/') || !fileOf(l.slice(ORIGIN.length))) bad('sitemap.xml', `頁の無い URL ${l}`);
 
 // ---- 表示（ブラウザで開いて測ること） ----
