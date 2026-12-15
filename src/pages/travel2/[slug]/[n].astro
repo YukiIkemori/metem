@@ -1,0 +1,70 @@
+---
+// 裏の旅行記の一本（/travel2/<旅>/<n>/）。表の旅行記（/travel/…/[n].astro）と同じ組み。写真は無い
+import Base from '../../../layouts/Base.astro';
+import { trips2, type Trip2, type Post2 } from '../../../lib/travel2';
+import { jpDate } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return trips2.flatMap((trip) => trip.posts.map((post) => ({ params: { slug: trip.slug, n: String(post.no) }, props: { trip, post } })));
+}
+const { trip, post } = Astro.props as { trip: Trip2; post: Post2 };
+const prev = trip.posts[post.no - 2];
+const next = trip.posts[post.no];
+---
+<Base
+  title={`${post.title}｜There's something about Metem`}
+  description={`${trip.name}の${post.no}本目（${post.date}）。`}
+  path={post.path}
+  type="article"
+  crumbs={[{ name: '表紙', href: '/' }, { name: 'しまってある旅行記', href: '/travel2/' }, { name: trip.name, href: trip.url }]}
+  here={`${post.no}本目`}
+  hidden
+>
+  <article class="wrap post">
+    <header class="post-head">
+      <p class="post-trip"><a href={trip.url}>{trip.name}</a><span class="dim num">{post.no}本目／全{trip.posts.length}本</span></p>
+      <h1 class="post-title">{post.title}</h1>
+      <p class="post-meta"><time class="num" datetime={post.date}>{jpDate(post.date)}</time></p>
+    </header>
+    <div class="prose" set:html={post.html} />
+  </article>
+
+  <nav class="wrap pn-wrap" aria-label="この旅の前後の記事">
+    <div class="pn-row">
+      {prev ? (
+        <a class="pn" href={prev.path}><span class="pn-dir">← 前の記事</span><span class="pn-t">{prev.title}</span></a>
+      ) : <span />}
+      {next ? (
+        <a class="pn next" href={next.path}><span class="pn-dir">次の記事 →</span><span class="pn-t">{next.title}</span></a>
+      ) : <span />}
+    </div>
+    <a class="more" href={trip.url}>{trip.name}の記事一覧（全{trip.posts.length}本）</a>
+  </nav>
+</Base>
+
+<style>
+  .post { max-width: calc(720px + 2 * var(--gutter)); }
+  .post-head { display: grid; gap: 12px; padding-block: clamp(16px, 3vw, 40px) clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--line); margin-bottom: clamp(28px, 4vw, 48px); }
+  .post-trip { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 14px; }
+  .post-trip a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; }
+  .post-trip a::before { content: ''; width: 28px; height: 3px; background: currentColor; }
+  .post-trip a:hover { text-decoration: underline; }
+  .post-title { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: clamp(27px, 3.6vw, 42px); line-height: 1.32; letter-spacing: 0.01em; }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--fg2); }
+
+  .prose { font-size: 16px; line-height: 2.05; letter-spacing: 0.03em; overflow-wrap: anywhere; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol), .prose :global(div) { margin: 0 0 1.75em; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.4em; }
+  .prose :global(h2) { font-size: 21px; line-height: 1.5; margin: 2.2em 0 1em; }
+  @media (min-width: 900px) {
+    .prose { font-size: 17px; }
+  }
+
+  .pn-wrap { max-width: calc(960px + 2 * var(--gutter)); display: grid; gap: 16px; justify-items: center; padding-top: clamp(40px, 6vw, 72px); }
+  .pn-row { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pn { display: grid; gap: 4px; align-content: start; padding: 18px 20px; background: var(--well); color: var(--fg); text-decoration: none; }
+  .pn.next { text-align: right; }
+  .pn-dir { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .pn-t { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 18px; line-height: 1.45; font-feature-settings: 'palt'; }
+  .pn:hover .pn-t { color: var(--accent); text-decoration: underline; }
+</style>

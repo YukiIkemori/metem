@@ -1,0 +1,45 @@
+---
+// 裏の旅行記の目次（/travel2/）。URL を知っている人だけが辿り着く。表のナビ・sitemap には出さない（src/lib/travel2.ts）
+import Base from '../../layouts/Base.astro';
+import { trips2, count2 } from '../../lib/travel2';
+const years = (t: (typeof trips2)[number]) => {
+  const a = t.posts[0].date.slice(0, 4), b = t.posts[t.posts.length - 1].date.slice(0, 4);
+  return a === b ? `${a}年` : `${a}〜${b}年`;
+};
+---
+<Base title="しまってある旅行記｜There's something about Metem" description="表には出していない旅行記。" path="/travel2/" hidden>
+  <header class="wrap page-head">
+    <h1 class="page-title">しまってある旅行記</h1>
+    <p class="page-meta">表には出していない{trips2.length}の旅・{count2}本。</p>
+    <ul class="t2-toc">
+      {trips2.map((t) => <li><a href={`#${t.slug}`}>{t.name}</a></li>)}
+    </ul>
+  </header>
+  <div class="wrap t2">
+    {trips2.map((t) => (
+      <section class="t2-trip" id={t.slug}>
+        <h2 class="t2-name">{t.name}<span class="t2-n">{years(t)}・{t.posts.length}本</span></h2>
+        <ol class="t2-list">
+          {t.posts.map((p) => (
+            <li><a href={p.path}><span class="t2-d num">{p.date}</span><span class="t2-t">{p.title}</span></a></li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .t2 { max-width: calc(720px + 2 * var(--gutter)); }
+  .page-head { max-width: calc(720px + 2 * var(--gutter)); }
+  .t2-toc { list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 16px; font-size: 14px; }
+  .t2-toc a { display: inline-flex; align-items: center; min-height: 44px; }
+  .t2-trip { margin-top: clamp(36px, 5vw, 56px); scroll-margin-top: 16px; }
+  .t2-name { font-family: var(--d); font-weight: 400; font-synthesis: none; font-size: 22px; line-height: 1.4; padding-bottom: 8px; border-bottom: 3px solid var(--fg); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .t2-n { font-family: var(--f); font-size: 13px; font-weight: 500; color: var(--fg2); }
+  .t2-list { list-style: none; }
+  .t2-list a { display: grid; grid-template-columns: 6.2em 1fr; gap: 12px; align-items: baseline; padding: 10px 0; min-height: 44px; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+  .t2-list a:hover .t2-t { color: var(--accent); text-decoration: underline; }
+  .t2-d { font-size: 13px; color: var(--fg2); }
+  .t2-t { font-weight: 500; line-height: 1.6; }
+</style>
