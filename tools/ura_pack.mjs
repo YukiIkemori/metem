@@ -42,7 +42,7 @@ fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir, { recursive: true });
 
 const ORIGIN = 'https://www.tsam.jp';
-const lines = [`# 裏の記事の URL（${new Date().toISOString().slice(0, 10)}）。# より後ろが鍵。人に渡すときは、その人に見せてよい URL だけを渡す`, '', `目次  ${ORIGIN}/k/#${K}`, ''];
+const lines = [`# 裏の記事の URL（${new Date().toISOString().slice(0, 10)}）。# より後ろが鍵。鍵は全部の記事で一つ。どれか一本の URL を渡すと、目次から全部の記事が読める`, '', `目次  ${ORIGIN}/k/#${K}`, ''];
 const index = { groups: [] };
 for (const g of data.groups) {
   const posts = g.posts.map((p) => ({ m: mark('post:' + p.id), title: p.title, date: p.date }));

@@ -169,8 +169,8 @@
   }
   // 目次の中の飛び先（#g3 など）で鍵が URL から消えないよう、押したときは自分でずらす
   app.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#g"]');
-    if (!a) return;
+    const a = e.target.closest('a[href]');
+    if (!a || !/^#g\d+$/.test(a.getAttribute('href'))) return; // 鍵が g で始まることもあるので、#g<数> だけ
     e.preventDefault();
     document.querySelector(a.getAttribute('href'))?.scrollIntoView();
   });
